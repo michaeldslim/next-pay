@@ -1,6 +1,10 @@
-import React, { useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import {
+  Dimensions,
+  Keyboard,
+  KeyboardAvoidingView,
   Modal,
+  Platform,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -36,6 +40,7 @@ function NumericField({
   onChange,
   suffix,
   fieldKey,
+  onFocusField,
 }: {
   label: string;
   hint?: string;
@@ -43,11 +48,13 @@ function NumericField({
   onChange: (n: number) => void;
   suffix: string;
   fieldKey: string;
+  onFocusField?: (fieldRef: React.RefObject<View | null>) => void;
 }) {
   const [text, setText] = useState(String(value));
+  const fieldRef = useRef<View>(null);
 
   return (
-    <View style={styles.field}>
+    <View style={styles.field} ref={fieldRef} collapsable={false}>
       <Text style={styles.fieldLabel}>{label}</Text>
       {hint ? <Text style={styles.hint}>{hint}</Text> : null}
       <View style={styles.inputRow}>
@@ -61,6 +68,7 @@ function NumericField({
             const n = parseFloat(t.replace(",", "."));
             if (!Number.isNaN(n)) onChange(n);
           }}
+          onFocus={() => onFocusField?.(fieldRef)}
           onBlur={() => setText(String(value))}
         />
         <Text style={styles.suffix}>{suffix}</Text>
@@ -100,14 +108,70 @@ export function SettingsSheet({ visible, onClose }: Props) {
   const { settings, updateSettings, resetBenefitsToDefault, setHourlyRate, setDefaultHours, setExcludeWeekends } =
     useSettings();
   const [statePickerOpen, setStatePickerOpen] = useState(false);
+  const [keyboardHeight, setKeyboardHeight] = useState(0);
+  const scrollRef = useRef<ScrollView>(null);
+  const scrollOffsetY = useRef(0);
+  const pendingFieldRef = useRef<React.RefObject<View | null> | null>(null);
 
   const insets = useSafeAreaInsets();
   const state = getStateByCode(settings.stateCode);
   const stateHasTax = state?.hasIncomeTax ?? false;
 
+  useEffect(() => {
+    const showEvent =
+      Platform.OS === "ios" ? "keyboardWillShow" : "keyboardDidShow";
+    const hideEvent =
+      Platform.OS === "ios" ? "keyboardWillHide" : "keyboardDidHide";
+    const showSub = Keyboard.addListener(showEvent, (e) => {
+      setKeyboardHeight(e.endCoordinates.height);
+    });
+    const hideSub = Keyboard.addListener(hideEvent, () => {
+      setKeyboardHeight(0);
+    });
+    return () => {
+      showSub.remove();
+      hideSub.remove();
+    };
+  }, []);
+
+  const scrollFieldIntoView = useCallback(
+    (fieldRef: React.RefObject<View | null>) => {
+      pendingFieldRef.current = fieldRef;
+      const run = () => {
+        fieldRef.current?.measureInWindow((_, y, __, height) => {
+          const windowHeight = Dimensions.get("window").height;
+          const kb = keyboardHeight || 300;
+          const doneBar = 56 + Math.max(insets.bottom, spacing.md);
+          const visibleTop = windowHeight - kb - doneBar;
+          const overlap = y + height + spacing.md - visibleTop;
+          if (overlap > 0) {
+            scrollRef.current?.scrollTo({
+              y: scrollOffsetY.current + overlap,
+              animated: true,
+            });
+          }
+        });
+      };
+      const delay = Platform.OS === "ios" ? 280 : 150;
+      setTimeout(run, delay);
+    },
+    [keyboardHeight, insets.bottom]
+  );
+
+  useEffect(() => {
+    if (keyboardHeight > 0 && pendingFieldRef.current) {
+      scrollFieldIntoView(pendingFieldRef.current);
+    }
+  }, [keyboardHeight, scrollFieldIntoView]);
+
   return (
     <Modal visible={visible} animationType="slide" transparent onRequestClose={onClose}>
-      <View style={styles.backdrop}>
+      <KeyboardAvoidingView
+        style={styles.backdrop}
+        behavior={Platform.OS === "ios" ? "padding" : undefined}
+        keyboardVerticalOffset={Platform.OS === "ios" ? spacing.sm : 0}
+      >
+        <Pressable style={styles.backdropTap} onPress={onClose} />
         <View
           style={[
             styles.sheet,
@@ -118,9 +182,19 @@ export function SettingsSheet({ visible, onClose }: Props) {
           <Text style={styles.title}>Settings</Text>
 
           <ScrollView
+            ref={scrollRef}
             showsVerticalScrollIndicator={false}
             keyboardShouldPersistTaps="handled"
+            keyboardDismissMode="on-drag"
+            automaticallyAdjustKeyboardInsets
             style={styles.scroll}
+            contentContainerStyle={{
+              paddingBottom: keyboardHeight > 0 ? spacing.lg : spacing.sm,
+            }}
+            onScroll={(e) => {
+              scrollOffsetY.current = e.nativeEvent.contentOffset.y;
+            }}
+            scrollEventThrottle={16}
           >
             <SectionTitle>Pay & schedule</SectionTitle>
             <NumericField
@@ -129,6 +203,7 @@ export function SettingsSheet({ visible, onClose }: Props) {
               value={settings.hourlyRate}
               onChange={setHourlyRate}
               suffix="/ hr"
+              onFocusField={scrollFieldIntoView}
             />
             <NumericField
               fieldKey={`hours-${visible}`}
@@ -136,6 +211,7 @@ export function SettingsSheet({ visible, onClose }: Props) {
               value={settings.defaultHoursPerDay}
               onChange={setDefaultHours}
               suffix="h"
+              onFocusField={scrollFieldIntoView}
             />
             <SwitchRow
               label="Exclude Sat & Sun"
@@ -202,6 +278,7 @@ export function SettingsSheet({ visible, onClose }: Props) {
                   updateSettings({ customFederalRate: Math.min(50, Math.max(0, customFederalRate)) })
                 }
                 suffix="%"
+                onFocusField={scrollFieldIntoView}
               />
             ) : null}
 
@@ -226,6 +303,7 @@ export function SettingsSheet({ visible, onClose }: Props) {
                       })
                     }
                     suffix="%"
+                    onFocusField={scrollFieldIntoView}
                   />
                 ) : null}
               </>
@@ -254,6 +332,7 @@ export function SettingsSheet({ visible, onClose }: Props) {
                 updateSettings({ healthInsurancePerPaycheck: Math.max(0, healthInsurancePerPaycheck) })
               }
               suffix="$"
+              onFocusField={scrollFieldIntoView}
             />
             <NumericField
               fieldKey="dental"
@@ -263,6 +342,7 @@ export function SettingsSheet({ visible, onClose }: Props) {
                 updateSettings({ dentalInsurancePerPaycheck: Math.max(0, dentalInsurancePerPaycheck) })
               }
               suffix="$"
+              onFocusField={scrollFieldIntoView}
             />
             <NumericField
               fieldKey="vision"
@@ -272,6 +352,7 @@ export function SettingsSheet({ visible, onClose }: Props) {
                 updateSettings({ visionInsurancePerPaycheck: Math.max(0, visionInsurancePerPaycheck) })
               }
               suffix="$"
+              onFocusField={scrollFieldIntoView}
             />
             <NumericField
               fieldKey="other"
@@ -282,6 +363,7 @@ export function SettingsSheet({ visible, onClose }: Props) {
                 updateSettings({ otherDeductionsPerPaycheck: Math.max(0, otherDeductionsPerPaycheck) })
               }
               suffix="$"
+              onFocusField={scrollFieldIntoView}
             />
             <Pressable style={styles.linkButton} onPress={resetBenefitsToDefault}>
               <Text style={styles.linkButtonText}>Reset insurance to defaults</Text>
@@ -296,7 +378,7 @@ export function SettingsSheet({ visible, onClose }: Props) {
             <Text style={styles.doneText}>Done</Text>
           </Pressable>
         </View>
-      </View>
+      </KeyboardAvoidingView>
 
       <StatePicker
         visible={statePickerOpen}
@@ -318,14 +400,17 @@ export function SettingsSheet({ visible, onClose }: Props) {
 const styles = StyleSheet.create({
   backdrop: {
     flex: 1,
-    backgroundColor: "rgba(0,0,0,0.4)",
     justifyContent: "flex-end",
+  },
+  backdropTap: {
+    ...StyleSheet.absoluteFill,
+    backgroundColor: "rgba(0,0,0,0.4)",
   },
   sheet: {
     backgroundColor: colors.surface,
     borderTopLeftRadius: radius.xl,
     borderTopRightRadius: radius.xl,
-    maxHeight: "92%",
+    maxHeight: "90%",
     paddingHorizontal: spacing.lg,
   },
   handle: {
@@ -344,7 +429,8 @@ const styles = StyleSheet.create({
     marginBottom: spacing.sm,
   },
   scroll: {
-    maxHeight: "100%",
+    flexGrow: 0,
+    flexShrink: 1,
   },
   sectionTitle: {
     fontSize: 13,
