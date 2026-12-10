@@ -1,0 +1,166 @@
+import { Ionicons } from "@expo/vector-icons";
+import React, { useCallback, useMemo, useState } from "react";
+import {
+  LayoutChangeEvent,
+  NativeScrollEvent,
+  NativeSyntheticEvent,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+} from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { FloatingTakeHomeChip } from "../components/FloatingTakeHomeChip";
+import { PaySummaryCard } from "../components/PaySummaryCard";
+import { Screen } from "../components/Screen";
+import { SelectedDaysList } from "../components/SelectedDaysList";
+import { SettingsSheet } from "../components/SettingsSheet";
+import { WorkCalendar } from "../components/WorkCalendar";
+import { useSettings } from "../context/SettingsContext";
+import { useWorkDays } from "../context/WorkDaysContext";
+import { colors, spacing } from "../theme";
+import { calculatePayBreakdown } from "../utils/deductions";
+import { calculateTotalPay } from "../utils/pay";
+
+export function HomeScreen() {
+  const insets = useSafeAreaInsets();
+  const { settings } = useSettings();
+  const { selectedDays, hoursByDay } = useWorkDays();
+  const [settingsOpen, setSettingsOpen] = useState(false);
+  const [summaryBlockHeight, setSummaryBlockHeight] = useState(0);
+  const [showFloatingChip, setShowFloatingChip] = useState(false);
+
+  const { breakdown, totalHours } = useMemo(() => {
+    let hours = 0;
+    for (const key of selectedDays) {
+      hours += hoursByDay[key] ?? settings.defaultHoursPerDay;
+    }
+    const gross = calculateTotalPay(
+      selectedDays,
+      hoursByDay,
+      settings.defaultHoursPerDay,
+      settings.hourlyRate
+    );
+    const breakdown = calculatePayBreakdown(gross, settings);
+    return { breakdown, totalHours: hours };
+  }, [selectedDays, hoursByDay, settings]);
+
+  const onSummaryLayout = useCallback((e: LayoutChangeEvent) => {
+    setSummaryBlockHeight(e.nativeEvent.layout.height);
+  }, []);
+
+  const onScroll = useCallback(
+    (e: NativeSyntheticEvent<NativeScrollEvent>) => {
+      const y = e.nativeEvent.contentOffset.y;
+      const calendarRevealY =
+        summaryBlockHeight + spacing.md + spacing.sm;
+      setShowFloatingChip(y >= calendarRevealY && selectedDays.length > 0);
+    },
+    [summaryBlockHeight, selectedDays.length]
+  );
+
+  const chipVisible = showFloatingChip && selectedDays.length > 0 && !settingsOpen;
+
+  return (
+    <Screen style={styles.root} edges={["top", "left", "right"]}>
+      <View style={styles.header}>
+        <View>
+          <Text style={styles.appName}>Next Pay</Text>
+          <Text style={styles.tagline}>Work days · taxes · take-home</Text>
+        </View>
+        <Pressable
+          style={styles.gear}
+          onPress={() => setSettingsOpen(true)}
+          accessibilityLabel="설정"
+        >
+          <Ionicons name="settings-outline" size={24} color={colors.text} />
+        </Pressable>
+      </View>
+
+      <View style={styles.scrollHost}>
+        <FloatingTakeHomeChip
+          visible={chipVisible}
+          netPay={breakdown.net}
+          grossPay={breakdown.gross}
+        />
+
+        <ScrollView
+        style={styles.scroll}
+        contentContainerStyle={[
+          styles.scrollContent,
+          { paddingBottom: insets.bottom + spacing.lg },
+        ]}
+        showsVerticalScrollIndicator
+        keyboardShouldPersistTaps="handled"
+        keyboardDismissMode="on-drag"
+        scrollEventThrottle={16}
+        onScroll={onScroll}
+      >
+        <View onLayout={onSummaryLayout}>
+          <PaySummaryCard
+            breakdown={breakdown}
+            workDayCount={selectedDays.length}
+            totalHours={totalHours}
+            hourlyRate={settings.hourlyRate}
+            stateCode={settings.stateCode}
+          />
+        </View>
+        <View style={styles.sectionGap} />
+        <WorkCalendar />
+        <SelectedDaysList hourlyRate={settings.hourlyRate} />
+        </ScrollView>
+      </View>
+
+      <SettingsSheet visible={settingsOpen} onClose={() => setSettingsOpen(false)} />
+    </Screen>
+  );
+}
+
+const styles = StyleSheet.create({
+  root: {
+    flex: 1,
+    backgroundColor: "#FAFAFA",
+  },
+  header: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.sm,
+  },
+  appName: {
+    fontSize: 26,
+    fontWeight: "800",
+    color: colors.text,
+    letterSpacing: -0.5,
+  },
+  tagline: {
+    fontSize: 13,
+    color: colors.textSecondary,
+    marginTop: 2,
+  },
+  gear: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    backgroundColor: colors.surface,
+    alignItems: "center",
+    justifyContent: "center",
+    borderWidth: 1,
+    borderColor: colors.border,
+  },
+  scrollHost: {
+    flex: 1,
+    position: "relative",
+  },
+  scroll: {
+    flex: 1,
+  },
+  scrollContent: {
+    paddingTop: spacing.sm,
+  },
+  sectionGap: {
+    height: spacing.md,
+  },
+});
