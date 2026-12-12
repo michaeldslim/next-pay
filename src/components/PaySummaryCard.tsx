@@ -1,5 +1,6 @@
 import { LinearGradient } from "expo-linear-gradient";
 import React from "react";
+import { useTranslation } from "react-i18next";
 import { StyleSheet, Text, View } from "react-native";
 import type { PayBreakdown } from "../utils/deductions";
 import { colors, radius, spacing } from "../theme";
@@ -38,6 +39,8 @@ export function PaySummaryCard({
   hourlyRate,
   stateCode,
 }: Props) {
+  const { t } = useTranslation();
+
   return (
     <LinearGradient
       colors={[colors.primary, "#6366F1", "#8B5CF6"]}
@@ -45,46 +48,65 @@ export function PaySummaryCard({
       end={{ x: 1, y: 1 }}
       style={styles.card}
     >
-      <Text style={styles.label}>Estimated take-home</Text>
+      <Text style={styles.label}>{t("summary.takeHome")}</Text>
       <Text style={styles.amount}>{formatCurrency(breakdown.net)}</Text>
       <Text style={styles.gross}>
-        Gross {formatCurrency(breakdown.gross)} · {stateCode}
-        {!breakdown.stateHasIncomeTax ? " (no state tax)" : ""}
+        {t("summary.grossLine", {
+          amount: formatCurrency(breakdown.gross),
+          state: stateCode,
+        })}
+        {!breakdown.stateHasIncomeTax ? t("summary.noStateTax") : ""}
       </Text>
 
       <View style={styles.deductionsBox}>
         <DeductionLine
-          label={`Federal (~${breakdown.federalRateUsed.toFixed(1)}%)`}
+          label={t("summary.federal", {
+            rate: breakdown.federalRateUsed.toFixed(1),
+          })}
           amount={breakdown.federalTax}
         />
         <DeductionLine
           label={
             breakdown.stateHasIncomeTax
-              ? `State ${stateCode} (~${breakdown.stateRateUsed.toFixed(2)}%)`
-              : `State ${stateCode}`
+              ? t("summary.stateWithTax", {
+                  code: stateCode,
+                  rate: breakdown.stateRateUsed.toFixed(2),
+                })
+              : t("summary.stateNoTax", { code: stateCode })
           }
           amount={breakdown.stateTax}
           muted={!breakdown.stateHasIncomeTax}
         />
-        <DeductionLine label="FICA" amount={breakdown.ficaTotal} muted />
-        <DeductionLine label="Insurance" amount={breakdown.insuranceTotal} muted />
-        <DeductionLine label="Other deductions" amount={breakdown.otherDeductions} muted />
+        <DeductionLine label={t("summary.fica")} amount={breakdown.ficaTotal} muted />
+        <DeductionLine
+          label={t("summary.insurance")}
+          amount={breakdown.insuranceTotal}
+          muted
+        />
+        <DeductionLine
+          label={t("summary.otherDeductions")}
+          amount={breakdown.otherDeductions}
+          muted
+        />
       </View>
 
       <View style={styles.row}>
         <View style={styles.stat}>
           <Text style={styles.statValue}>{workDayCount}</Text>
-          <Text style={styles.statLabel}>Work days</Text>
+          <Text style={styles.statLabel}>{t("summary.workDays")}</Text>
         </View>
         <View style={styles.divider} />
         <View style={styles.stat}>
-          <Text style={styles.statValue}>{totalHours.toFixed(1)}h</Text>
-          <Text style={styles.statLabel}>Hours</Text>
+          <Text style={styles.statValue}>
+            {totalHours.toFixed(1)}
+            {t("common.hoursShort")}
+          </Text>
+          <Text style={styles.statLabel}>{t("summary.hours")}</Text>
         </View>
         <View style={styles.divider} />
         <View style={styles.stat}>
           <Text style={styles.statValue}>{formatCurrency(hourlyRate)}</Text>
-          <Text style={styles.statLabel}>Rate</Text>
+          <Text style={styles.statLabel}>{t("summary.rate")}</Text>
         </View>
       </View>
     </LinearGradient>

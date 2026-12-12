@@ -1,5 +1,6 @@
 import { LinearGradient } from "expo-linear-gradient";
 import React, { useEffect, useRef } from "react";
+import { useTranslation } from "react-i18next";
 import { Animated, Platform, StyleSheet, Text, View } from "react-native";
 import { colors, radius, spacing } from "../theme";
 import { formatCurrency } from "../utils/pay";
@@ -11,6 +12,7 @@ type Props = {
 };
 
 export function FloatingTakeHomeChip({ visible, netPay, grossPay }: Props) {
+  const { t } = useTranslation();
   const opacity = useRef(new Animated.Value(0)).current;
   const scale = useRef(new Animated.Value(0.92)).current;
 
@@ -49,12 +51,12 @@ export function FloatingTakeHomeChip({ visible, netPay, grossPay }: Props) {
       >
         <View style={styles.row}>
           <View style={styles.textBlock}>
-            <Text style={styles.label}>Take-home</Text>
+            <Text style={styles.label}>{t("chip.takeHome")}</Text>
             <Text style={styles.amount}>{formatCurrency(netPay)}</Text>
           </View>
           <View style={styles.divider} />
           <View style={styles.grossBlock}>
-            <Text style={styles.grossLabel}>Gross</Text>
+            <Text style={styles.grossLabel}>{t("chip.gross")}</Text>
             <Text style={styles.grossAmount}>{formatCurrency(grossPay)}</Text>
           </View>
         </View>

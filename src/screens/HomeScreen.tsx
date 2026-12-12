@@ -1,5 +1,6 @@
 import { Ionicons } from "@expo/vector-icons";
 import React, { useCallback, useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
 import {
   LayoutChangeEvent,
   NativeScrollEvent,
@@ -24,6 +25,7 @@ import { calculatePayBreakdown } from "../utils/deductions";
 import { calculateTotalPay } from "../utils/pay";
 
 export function HomeScreen() {
+  const { t } = useTranslation();
   const insets = useSafeAreaInsets();
   const { settings } = useSettings();
   const { selectedDays, hoursByDay } = useWorkDays();
@@ -67,12 +69,12 @@ export function HomeScreen() {
       <View style={styles.header}>
         <View>
           <Text style={styles.appName}>Next Pay</Text>
-          <Text style={styles.tagline}>Work days · taxes · take-home</Text>
+          <Text style={styles.tagline}>{t("home.tagline")}</Text>
         </View>
         <Pressable
           style={styles.gear}
           onPress={() => setSettingsOpen(true)}
-          accessibilityLabel="설정"
+          accessibilityLabel={t("home.settingsA11y")}
         >
           <Ionicons name="settings-outline" size={24} color={colors.text} />
         </Pressable>
