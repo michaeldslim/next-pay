@@ -28,7 +28,7 @@
     "empty": "No pay dates for this year with your current schedule setting."
   },
   "summary": {
-    "takeHome": "Estimated take-home",
+    "takeHome": "Estimated take-home (estimate)",
     "grossLine": "Gross {{amount}} · {{state}}",
     "noStateTax": " (no state tax)",
     "federal": "Federal (~{{rate}}%)",
@@ -42,7 +42,7 @@
     "rate": "Rate"
   },
   "chip": {
-    "takeHome": "Take-home",
+    "takeHome": "Take-home (estimate)",
     "gross": "Gross"
   },
   "calendar": {

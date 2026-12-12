@@ -28,7 +28,7 @@
     "empty": "현재 급여 설정으로는 이 해에 표시할 지급일이 없습니다."
   },
   "summary": {
-    "takeHome": "예상 실수령",
+    "takeHome": "예상 실수령 (추정)",
     "grossLine": "총급여 {{amount}} · {{state}}",
     "noStateTax": " (주세 없음)",
     "federal": "연방세 (~{{rate}}%)",
@@ -42,7 +42,7 @@
     "rate": "시급"
   },
   "chip": {
-    "takeHome": "실수령",
+    "takeHome": "실수령 (추정)",
     "gross": "총급여"
   },
   "calendar": {
