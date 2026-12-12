@@ -16,6 +16,7 @@ import { FloatingTakeHomeChip } from "../components/FloatingTakeHomeChip";
 import { PaySummaryCard } from "../components/PaySummaryCard";
 import { Screen } from "../components/Screen";
 import { SelectedDaysList } from "../components/SelectedDaysList";
+import { PayScheduleSheet } from "../components/PayScheduleSheet";
 import { SettingsSheet } from "../components/SettingsSheet";
 import { WorkCalendar } from "../components/WorkCalendar";
 import { useSettings } from "../context/SettingsContext";
@@ -30,6 +31,7 @@ export function HomeScreen() {
   const { settings } = useSettings();
   const { selectedDays, hoursByDay } = useWorkDays();
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [payScheduleOpen, setPayScheduleOpen] = useState(false);
   const [summaryBlockHeight, setSummaryBlockHeight] = useState(0);
   const [showFloatingChip, setShowFloatingChip] = useState(false);
 
@@ -62,7 +64,11 @@ export function HomeScreen() {
     [summaryBlockHeight, selectedDays.length]
   );
 
-  const chipVisible = showFloatingChip && selectedDays.length > 0 && !settingsOpen;
+  const chipVisible =
+    showFloatingChip &&
+    selectedDays.length > 0 &&
+    !settingsOpen &&
+    !payScheduleOpen;
 
   return (
     <Screen style={styles.root} edges={["top", "left", "right"]}>
@@ -71,13 +77,22 @@ export function HomeScreen() {
           <Text style={styles.appName}>Next Pay</Text>
           <Text style={styles.tagline}>{t("home.tagline")}</Text>
         </View>
-        <Pressable
-          style={styles.gear}
-          onPress={() => setSettingsOpen(true)}
-          accessibilityLabel={t("home.settingsA11y")}
-        >
-          <Ionicons name="settings-outline" size={24} color={colors.text} />
-        </Pressable>
+        <View style={styles.headerActions}>
+          <Pressable
+            style={styles.headerIconBtn}
+            onPress={() => setPayScheduleOpen(true)}
+            accessibilityLabel={t("home.payScheduleA11y")}
+          >
+            <Ionicons name="calendar-outline" size={24} color={colors.text} />
+          </Pressable>
+          <Pressable
+            style={styles.headerIconBtn}
+            onPress={() => setSettingsOpen(true)}
+            accessibilityLabel={t("home.settingsA11y")}
+          >
+            <Ionicons name="settings-outline" size={24} color={colors.text} />
+          </Pressable>
+        </View>
       </View>
 
       <View style={styles.scrollHost}>
@@ -114,6 +129,10 @@ export function HomeScreen() {
         </ScrollView>
       </View>
 
+      <PayScheduleSheet
+        visible={payScheduleOpen}
+        onClose={() => setPayScheduleOpen(false)}
+      />
       <SettingsSheet visible={settingsOpen} onClose={() => setSettingsOpen(false)} />
     </Screen>
   );
@@ -142,7 +161,11 @@ const styles = StyleSheet.create({
     color: colors.textSecondary,
     marginTop: 2,
   },
-  gear: {
+  headerActions: {
+    flexDirection: "row",
+    gap: spacing.xs,
+  },
+  headerIconBtn: {
     width: 44,
     height: 44,
     borderRadius: 22,
