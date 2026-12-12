@@ -36,6 +36,7 @@ function NumericField({
   hint,
   value,
   onChange,
+  prefix,
   suffix,
   fieldKey,
   onFocusField,
@@ -44,7 +45,8 @@ function NumericField({
   hint?: string;
   value: number;
   onChange: (n: number) => void;
-  suffix: string;
+  prefix?: string;
+  suffix?: string;
   fieldKey: string;
   onFocusField?: (fieldRef: React.RefObject<View | null>) => void;
 }) {
@@ -56,6 +58,7 @@ function NumericField({
       <Text style={styles.fieldLabel}>{label}</Text>
       {hint ? <Text style={styles.hint}>{hint}</Text> : null}
       <View style={styles.inputRow}>
+        {prefix ? <Text style={styles.inputAffix}>{prefix}</Text> : null}
         <TextInput
           key={fieldKey}
           style={styles.input}
@@ -69,7 +72,7 @@ function NumericField({
           onFocus={() => onFocusField?.(fieldRef)}
           onBlur={() => setText(String(value))}
         />
-        <Text style={styles.suffix}>{suffix}</Text>
+        {suffix ? <Text style={styles.inputAffix}>{suffix}</Text> : null}
       </View>
     </View>
   );
@@ -285,6 +288,7 @@ export function SettingsSheet({ visible, onClose }: Props) {
               label={t("settings.hourlyWage")}
               value={settings.hourlyRate}
               onChange={setHourlyRate}
+              prefix={t("common.dollar")}
               suffix={t("common.perHour")}
               onFocusField={scrollFieldIntoView}
             />
@@ -415,7 +419,7 @@ export function SettingsSheet({ visible, onClose }: Props) {
               onChange={(healthInsurancePerPaycheck) =>
                 updateSettings({ healthInsurancePerPaycheck: Math.max(0, healthInsurancePerPaycheck) })
               }
-              suffix={t("common.dollar")}
+              prefix={t("common.dollar")}
               onFocusField={scrollFieldIntoView}
             />
             <NumericField
@@ -425,7 +429,7 @@ export function SettingsSheet({ visible, onClose }: Props) {
               onChange={(dentalInsurancePerPaycheck) =>
                 updateSettings({ dentalInsurancePerPaycheck: Math.max(0, dentalInsurancePerPaycheck) })
               }
-              suffix={t("common.dollar")}
+              prefix={t("common.dollar")}
               onFocusField={scrollFieldIntoView}
             />
             <NumericField
@@ -435,7 +439,7 @@ export function SettingsSheet({ visible, onClose }: Props) {
               onChange={(visionInsurancePerPaycheck) =>
                 updateSettings({ visionInsurancePerPaycheck: Math.max(0, visionInsurancePerPaycheck) })
               }
-              suffix={t("common.dollar")}
+              prefix={t("common.dollar")}
               onFocusField={scrollFieldIntoView}
             />
             <NumericField
@@ -446,7 +450,7 @@ export function SettingsSheet({ visible, onClose }: Props) {
               onChange={(otherDeductionsPerPaycheck) =>
                 updateSettings({ otherDeductionsPerPaycheck: Math.max(0, otherDeductionsPerPaycheck) })
               }
-              suffix={t("common.dollar")}
+              prefix={t("common.dollar")}
               onFocusField={scrollFieldIntoView}
             />
             <Pressable style={styles.linkButton} onPress={resetBenefitsToDefault}>
@@ -535,6 +539,7 @@ const styles = StyleSheet.create({
   inputRow: {
     flexDirection: "row",
     alignItems: "center",
+    gap: spacing.xs,
     backgroundColor: colors.surfaceMuted,
     borderRadius: radius.md,
     paddingHorizontal: spacing.md,
@@ -545,10 +550,12 @@ const styles = StyleSheet.create({
     fontWeight: "600",
     paddingVertical: spacing.sm + 4,
     color: colors.text,
+    minWidth: 0,
   },
-  suffix: {
+  inputAffix: {
     color: colors.textSecondary,
     fontWeight: "600",
+    fontSize: 18,
   },
   switchRow: {
     flexDirection: "row",
