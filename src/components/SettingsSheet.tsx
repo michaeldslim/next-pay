@@ -16,6 +16,7 @@ import {
 import { useTranslation } from "react-i18next";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { FilingStatus, getStateByCode } from "../data/usStates";
+import type { PayFrequency } from "../data/paySchedules/types";
 import { AppLanguage } from "../i18n";
 import { useSettings } from "../context/SettingsContext";
 import { colors, radius, spacing } from "../theme";
@@ -103,6 +104,8 @@ function SwitchRow({
 
 const LANGUAGE_OPTIONS: AppLanguage[] = ["en", "ko"];
 
+const PAY_FREQUENCY_OPTIONS: PayFrequency[] = ["biweekly26", "semimonthly24"];
+
 const FILING_KEYS: FilingStatus[] = ["single", "married", "head"];
 
 function filingLabelKey(key: FilingStatus): "settings.filingSingle" | "settings.filingMarried" | "settings.filingHead" {
@@ -115,6 +118,22 @@ function languageLabelKey(
   key: AppLanguage
 ): "settings.langEn" | "settings.langKo" {
   return key === "ko" ? "settings.langKo" : "settings.langEn";
+}
+
+function payFrequencyLabelKey(
+  key: PayFrequency
+): "settings.payFrequencyBiweekly26" | "settings.payFrequencySemimonthly24" {
+  return key === "semimonthly24"
+    ? "settings.payFrequencySemimonthly24"
+    : "settings.payFrequencyBiweekly26";
+}
+
+function payFrequencyHintKey(
+  key: PayFrequency
+): "settings.payFrequencyBiweekly26Hint" | "settings.payFrequencySemimonthly24Hint" {
+  return key === "semimonthly24"
+    ? "settings.payFrequencySemimonthly24Hint"
+    : "settings.payFrequencyBiweekly26Hint";
 }
 
 export function SettingsSheet({ visible, onClose }: Props) {
@@ -235,6 +254,32 @@ export function SettingsSheet({ visible, onClose }: Props) {
             </View>
 
             <SectionTitle>{t("settings.sectionPay")}</SectionTitle>
+            <Text style={styles.fieldLabel}>{t("settings.payFrequency")}</Text>
+            <View style={styles.segmentRow}>
+              {PAY_FREQUENCY_OPTIONS.map((key) => (
+                <Pressable
+                  key={key}
+                  style={[
+                    styles.segment,
+                    settings.payFrequency === key && styles.segmentActive,
+                  ]}
+                  onPress={() => updateSettings({ payFrequency: key })}
+                >
+                  <Text
+                    style={[
+                      styles.segmentText,
+                      settings.payFrequency === key && styles.segmentTextActive,
+                    ]}
+                    numberOfLines={2}
+                  >
+                    {t(payFrequencyLabelKey(key))}
+                  </Text>
+                </Pressable>
+              ))}
+            </View>
+            <Text style={styles.hint}>
+              {t(payFrequencyHintKey(settings.payFrequency))}
+            </Text>
             <NumericField
               fieldKey={`rate-${visible}`}
               label={t("settings.hourlyWage")}
