@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { StyleSheet, Text, TextInput, View } from "react-native";
 import { colors, radius, spacing } from "../theme";
 import {
@@ -10,9 +11,11 @@ import {
 type Props = {
   hours: number;
   onCommit: (hours: number) => void;
+  accessibilityLabel?: string;
 };
 
-export function DayHoursInput({ hours, onCommit }: Props) {
+export function DayHoursInput({ hours, onCommit, accessibilityLabel }: Props) {
+  const { t } = useTranslation();
   const [text, setText] = useState(() => formatHoursDisplay(hours));
   const [focused, setFocused] = useState(false);
 
@@ -52,9 +55,9 @@ export function DayHoursInput({ hours, onCommit }: Props) {
           commitFromText(text);
         }}
         selectTextOnFocus
-        accessibilityLabel="Hours worked"
+        accessibilityLabel={accessibilityLabel ?? t("workDays.hoursA11y")}
       />
-      <Text style={styles.hoursLabel}>h</Text>
+      <Text style={styles.hoursLabel}>{t("common.hoursShort")}</Text>
     </View>
   );
 }

@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { Calendar, DateData } from "react-native-calendars";
 import { useSettings } from "../context/SettingsContext";
@@ -27,6 +28,7 @@ function isWeekendKey(key: string): boolean {
 }
 
 export function WorkCalendar() {
+  const { t, i18n } = useTranslation();
   const { settings } = useSettings();
   const {
     selectedDays,
@@ -95,7 +97,7 @@ export function WorkCalendar() {
             <Text
               style={[styles.modeText, mode === "single" && styles.modeTextActive]}
             >
-              날짜별
+              {t("calendar.modeSingle")}
             </Text>
           </Pressable>
           <Pressable
@@ -105,24 +107,25 @@ export function WorkCalendar() {
             <Text
               style={[styles.modeText, mode === "range" && styles.modeTextActive]}
             >
-              범위
+              {t("calendar.modeRange")}
             </Text>
           </Pressable>
         </View>
         <Text style={styles.hint}>
           {mode === "single"
-            ? "탭해서 근무일 on/off"
+            ? t("calendar.hintSingle")
             : rangeAnchor
-              ? "끝 날짜를 선택하세요"
-              : "시작·끝 날짜 선택"}
+              ? t("calendar.hintRangeEnd")
+              : t("calendar.hintRangeStart")}
         </Text>
         {mode === "range" && rangeAnchor ? (
           <Pressable onPress={cancelRange} hitSlop={8}>
-            <Text style={styles.cancel}>취소</Text>
+            <Text style={styles.cancel}>{t("common.cancel")}</Text>
           </Pressable>
         ) : null}
       </View>
       <Calendar
+        key={i18n.language}
         current={`${currentMonth}-01`}
         onMonthChange={(m) => setCurrentMonth(m.dateString.slice(0, 7))}
         markingType="custom"

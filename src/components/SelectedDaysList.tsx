@@ -1,4 +1,5 @@
 import React from "react";
+import { useTranslation } from "react-i18next";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { DayHoursInput } from "./DayHoursInput";
 import { useSettings } from "../context/SettingsContext";
@@ -10,23 +11,22 @@ type Props = {
   hourlyRate: number;
 };
 
-function formatDayLabel(key: string): string {
-  const d = parseDateKey(key);
-  const weekdays = ["일", "월", "화", "수", "목", "금", "토"];
-  return `${d.getMonth() + 1}/${d.getDate()} (${weekdays[d.getDay()]})`;
-}
-
 export function SelectedDaysList({ hourlyRate }: Props) {
+  const { t } = useTranslation();
   const { settings } = useSettings();
   const { selectedDays, hoursByDay, setDayHours, clearSelection } = useWorkDays();
+
+  const formatDayLabel = (key: string): string => {
+    const d = parseDateKey(key);
+    const weekday = t(`weekday.${d.getDay()}`);
+    return `${d.getMonth() + 1}/${d.getDate()} (${weekday})`;
+  };
 
   if (selectedDays.length === 0) {
     return (
       <View style={styles.empty}>
-        <Text style={styles.emptyTitle}>근무일을 선택해 주세요</Text>
-        <Text style={styles.emptySub}>
-          캘린더에서 날짜를 탭하거나 범위로 선택할 수 있어요.
-        </Text>
+        <Text style={styles.emptyTitle}>{t("workDays.emptyTitle")}</Text>
+        <Text style={styles.emptySub}>{t("workDays.emptySub")}</Text>
       </View>
     );
   }
@@ -34,9 +34,9 @@ export function SelectedDaysList({ hourlyRate }: Props) {
   return (
     <View style={styles.container}>
       <View style={styles.header}>
-        <Text style={styles.title}>선택한 근무일</Text>
+        <Text style={styles.title}>{t("workDays.title")}</Text>
         <Pressable onPress={clearSelection} hitSlop={8}>
-          <Text style={styles.clear}>전체 삭제</Text>
+          <Text style={styles.clear}>{t("common.clearAll")}</Text>
         </Pressable>
       </View>
       <View style={styles.list}>
@@ -52,6 +52,7 @@ export function SelectedDaysList({ hourlyRate }: Props) {
               <DayHoursInput
                 hours={hours}
                 onCommit={(h) => setDayHours(key, h)}
+                accessibilityLabel={t("workDays.hoursA11y")}
               />
             </View>
           );
