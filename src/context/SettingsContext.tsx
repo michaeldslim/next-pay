@@ -12,10 +12,11 @@ import {
   DEFAULT_STATE_CODE,
   FilingStatus,
 } from "../data/usStates";
+import type { PayFrequency } from "../data/paySchedules/types";
 import { AppLanguage, applyAppLanguage, resolveDeviceLanguage } from "../i18n";
 
 const STORAGE_KEY = "@next-pay/settings";
-const SETTINGS_VERSION = 4;
+const SETTINGS_VERSION = 5;
 
 export type Settings = {
   hourlyRate: number;
@@ -33,6 +34,8 @@ export type Settings = {
   visionInsurancePerPaycheck: number;
   otherDeductionsPerPaycheck: number;
   appLanguage: AppLanguage;
+  /** Bi-weekly (26) vs semi-monthly (24 on the 15th and last day of month). */
+  payFrequency: PayFrequency;
 };
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -51,6 +54,7 @@ export const DEFAULT_SETTINGS: Settings = {
   visionInsurancePerPaycheck: DEFAULT_BENEFITS.vision,
   otherDeductionsPerPaycheck: 0,
   appLanguage: resolveDeviceLanguage(),
+  payFrequency: "semimonthly24",
 };
 
 type SettingsContextValue = {
@@ -75,6 +79,9 @@ function migrate(parsed: Record<string, unknown>): Settings {
   }
   if (merged.appLanguage !== "en" && merged.appLanguage !== "ko") {
     merged.appLanguage = resolveDeviceLanguage();
+  }
+  if (merged.payFrequency !== "biweekly26" && merged.payFrequency !== "semimonthly24") {
+    merged.payFrequency = DEFAULT_SETTINGS.payFrequency;
   }
   return merged;
 }
