@@ -1,0 +1,100 @@
+{
+  "common": {
+    "done": "Done",
+    "cancel": "Cancel",
+    "clearAll": "Clear all",
+    "hoursShort": "h",
+    "settings": "Settings",
+    "percent": "%",
+    "perHour": "/ hr",
+    "dollar": "$"
+  },
+  "home": {
+    "tagline": "Work days · taxes · take-home",
+    "settingsA11y": "Settings"
+  },
+  "summary": {
+    "takeHome": "Estimated take-home",
+    "grossLine": "Gross {{amount}} · {{state}}",
+    "noStateTax": " (no state tax)",
+    "federal": "Federal (~{{rate}}%)",
+    "stateWithTax": "State {{code}} (~{{rate}}%)",
+    "stateNoTax": "State {{code}}",
+    "fica": "FICA",
+    "insurance": "Insurance",
+    "otherDeductions": "Other deductions",
+    "workDays": "Work days",
+    "hours": "Hours",
+    "rate": "Rate"
+  },
+  "chip": {
+    "takeHome": "Take-home",
+    "gross": "Gross"
+  },
+  "calendar": {
+    "modeSingle": "By day",
+    "modeRange": "Range",
+    "hintSingle": "Tap to toggle work days",
+    "hintRangeEnd": "Pick end date",
+    "hintRangeStart": "Pick start and end"
+  },
+  "workDays": {
+    "title": "Selected work days",
+    "emptyTitle": "Select your work days",
+    "emptySub": "Tap dates on the calendar or select a range.",
+    "hoursA11y": "Hours worked"
+  },
+  "weekday": {
+    "0": "Sun",
+    "1": "Mon",
+    "2": "Tue",
+    "3": "Wed",
+    "4": "Thu",
+    "5": "Fri",
+    "6": "Sat"
+  },
+  "settings": {
+    "title": "Settings",
+    "language": "Language",
+    "langEn": "English",
+    "langKo": "한국어",
+    "sectionPay": "Pay & schedule",
+    "hourlyWage": "Hourly wage",
+    "defaultHours": "Default hours per day",
+    "excludeWeekends": "Exclude Sat & Sun",
+    "excludeWeekendsHint": "Skip weekends on the calendar; pick individual weekdays off manually.",
+    "sectionTax": "Taxes (US)",
+    "workState": "Work state",
+    "noStateTaxNote": "This state has no wage income tax (federal taxes and FICA still apply).",
+    "filingStatus": "Federal filing status",
+    "filingSingle": "Single",
+    "filingMarried": "Married",
+    "filingHead": "HoH",
+    "customFederal": "Custom federal withholding %",
+    "customFederalHint": "Off uses an estimated rate for your filing status.",
+    "federalRate": "Federal withholding rate",
+    "customState": "Custom state withholding %",
+    "customStateHint": "Off uses ~{{rate}}% estimate for {{state}}.",
+    "stateRate": "State withholding rate",
+    "stateZeroNote": "State income tax is $0 for {{state}}. Federal income tax and FICA still apply.",
+    "includeFica": "Include FICA (Social Security & Medicare)",
+    "includeFicaHint": "Employee share: 6.2% + 1.45% of gross (estimate).",
+    "sectionInsurance": "Insurance & deductions (per paycheck)",
+    "insuranceHint": "Fixed amounts taken each pay period. Edit below or restore defaults.",
+    "health": "Health insurance",
+    "dental": "Dental",
+    "vision": "Vision",
+    "otherDeductions": "Other pre-tax deductions",
+    "otherDeductionsHint": "401(k), HSA, union dues, etc. (flat $ per paycheck).",
+    "resetBenefits": "Reset insurance to defaults",
+    "disclaimer": "Estimates only — not tax or legal advice. Actual withholdings depend on your W-4, employer, and pay frequency."
+  },
+  "statePicker": {
+    "title": "Select state",
+    "done": "Done",
+    "search": "Search state",
+    "noStateTaxSection": "No state income tax",
+    "stateTaxSection": "State income tax",
+    "defaultRate": "~{{rate}}% default"
+  }
+}

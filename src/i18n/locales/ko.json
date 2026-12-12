@@ -1,0 +1,100 @@
+{
+  "common": {
+    "done": "완료",
+    "cancel": "취소",
+    "clearAll": "전체 삭제",
+    "hoursShort": "h",
+    "settings": "설정",
+    "percent": "%",
+    "perHour": "/ hr",
+    "dollar": "$"
+  },
+  "home": {
+    "tagline": "근무일 · 세금 · 실수령",
+    "settingsA11y": "설정"
+  },
+  "summary": {
+    "takeHome": "예상 실수령",
+    "grossLine": "총급여 {{amount}} · {{state}}",
+    "noStateTax": " (주세 없음)",
+    "federal": "연방세 (~{{rate}}%)",
+    "stateWithTax": "주세 {{code}} (~{{rate}}%)",
+    "stateNoTax": "주세 {{code}}",
+    "fica": "FICA",
+    "insurance": "보험",
+    "otherDeductions": "기타 공제",
+    "workDays": "근무일",
+    "hours": "시간",
+    "rate": "시급"
+  },
+  "chip": {
+    "takeHome": "실수령",
+    "gross": "총급여"
+  },
+  "calendar": {
+    "modeSingle": "날짜별",
+    "modeRange": "범위",
+    "hintSingle": "탭해서 근무일 on/off",
+    "hintRangeEnd": "끝 날짜를 선택하세요",
+    "hintRangeStart": "시작·끝 날짜 선택"
+  },
+  "workDays": {
+    "title": "선택한 근무일",
+    "emptyTitle": "근무일을 선택해 주세요",
+    "emptySub": "캘린더에서 날짜를 탭하거나 범위로 선택할 수 있어요.",
+    "hoursA11y": "근무 시간"
+  },
+  "weekday": {
+    "0": "일",
+    "1": "월",
+    "2": "화",
+    "3": "수",
+    "4": "목",
+    "5": "금",
+    "6": "토"
+  },
+  "settings": {
+    "title": "설정",
+    "language": "언어",
+    "langEn": "English",
+    "langKo": "한국어",
+    "sectionPay": "급여·스케줄",
+    "hourlyWage": "시간당 임금",
+    "defaultHours": "기본 일일 근무 시간",
+    "excludeWeekends": "토·일 제외",
+    "excludeWeekendsHint": "캘린더에서 주말을 건너뛰고, 평일 중 쉬는 날은 직접 빼서 선택하세요.",
+    "sectionTax": "세금 (미국)",
+    "workState": "근무 주",
+    "noStateTaxNote": "이 주는 근로 소득세가 없습니다 (연방세·FICA는 적용됩니다).",
+    "filingStatus": "연방 신고 상태",
+    "filingSingle": "독신",
+    "filingMarried": "기혼",
+    "filingHead": "세대주",
+    "customFederal": "연방 원천징수율 직접 입력",
+    "customFederalHint": "끄면 신고 상태에 맞는 추정 세율을 사용합니다.",
+    "federalRate": "연방 원천징수율",
+    "customState": "주 원천징수율 직접 입력",
+    "customStateHint": "끄면 {{state}} 기준 ~{{rate}}% 추정치를 사용합니다.",
+    "stateRate": "주 원천징수율",
+    "stateZeroNote": "{{state}} 주 소득세는 $0입니다. 연방세와 FICA는 적용됩니다.",
+    "includeFica": "FICA 포함 (사회보장·메디케어)",
+    "includeFicaHint": "근로자 부담: 총급여의 6.2% + 1.45% (추정).",
+    "sectionInsurance": "보험·공제 (급여당)",
+    "insuranceHint": "매 급여에서 빠지는 고정 금액입니다. 아래에서 수정하거나 기본값으로 되돌릴 수 있어요.",
+    "health": "건강 보험",
+    "dental": "치과",
+    "vision": "안과",
+    "otherDeductions": "기타 세전 공제",
+    "otherDeductionsHint": "401(k), HSA, 조합비 등 (급여당 $).",
+    "resetBenefits": "보험료 기본값으로 초기화",
+    "disclaimer": "추정용이며 세무·법률 자문이 아닙니다. 실제 원천징수는 W-4, 고용주, 급여 주기에 따라 달라집니다."
+  },
+  "statePicker": {
+    "title": "주 선택",
+    "done": "완료",
+    "search": "주 검색",
+    "noStateTaxSection": "주 소득세 없음",
+    "stateTaxSection": "주 소득세 있음",
+    "defaultRate": "기본 ~{{rate}}%"
+  }
+}
