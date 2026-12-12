@@ -1,3 +1,12 @@
+/** Rough full-time year: hours/day × 5 days × 52 weeks. */
+export function estimatedYearlyGross(
+  hourlyRate: number,
+  hoursPerDay: number
+): number {
+  if (hourlyRate <= 0 || hoursPerDay <= 0) return 0;
+  return hourlyRate * hoursPerDay * 5 * 52;
+}
+
 export function formatCurrency(amount: number, currency = "USD"): string {
   return new Intl.NumberFormat("en-US", {
     style: "currency",

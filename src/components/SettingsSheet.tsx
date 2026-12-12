@@ -20,6 +20,7 @@ import type { PayFrequency } from "../data/paySchedules/types";
 import { AppLanguage } from "../i18n";
 import { useSettings } from "../context/SettingsContext";
 import { colors, radius, spacing } from "../theme";
+import { estimatedYearlyGross, formatCurrency } from "../utils/pay";
 import { StatePicker } from "./StatePicker";
 
 type Props = {
@@ -292,6 +293,19 @@ export function SettingsSheet({ visible, onClose }: Props) {
               suffix={t("common.perHour")}
               onFocusField={scrollFieldIntoView}
             />
+            {settings.hourlyRate > 0 ? (
+              <Text style={styles.yearlyHint}>
+                {t("settings.yearlyGross", {
+                  amount: formatCurrency(
+                    estimatedYearlyGross(
+                      settings.hourlyRate,
+                      settings.defaultHoursPerDay
+                    )
+                  ),
+                  hours: settings.defaultHoursPerDay,
+                })}
+              </Text>
+            ) : null}
             <NumericField
               fieldKey={`hours-${visible}`}
               label={t("settings.defaultHours")}
@@ -572,6 +586,13 @@ const styles = StyleSheet.create({
     color: colors.textSecondary,
     marginTop: 2,
     marginBottom: spacing.xs,
+  },
+  yearlyHint: {
+    fontSize: 13,
+    fontWeight: "600",
+    color: colors.primaryDark,
+    marginTop: -spacing.sm,
+    marginBottom: spacing.md,
   },
   hintBlock: {
     fontSize: 12,
