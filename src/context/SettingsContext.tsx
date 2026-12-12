@@ -12,9 +12,10 @@ import {
   DEFAULT_STATE_CODE,
   FilingStatus,
 } from "../data/usStates";
+import { AppLanguage, applyAppLanguage, resolveDeviceLanguage } from "../i18n";
 
 const STORAGE_KEY = "@next-pay/settings";
-const SETTINGS_VERSION = 2;
+const SETTINGS_VERSION = 4;
 
 export type Settings = {
   hourlyRate: number;
@@ -31,6 +32,7 @@ export type Settings = {
   dentalInsurancePerPaycheck: number;
   visionInsurancePerPaycheck: number;
   otherDeductionsPerPaycheck: number;
+  appLanguage: AppLanguage;
 };
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -48,6 +50,7 @@ export const DEFAULT_SETTINGS: Settings = {
   dentalInsurancePerPaycheck: DEFAULT_BENEFITS.dental,
   visionInsurancePerPaycheck: DEFAULT_BENEFITS.vision,
   otherDeductionsPerPaycheck: 0,
+  appLanguage: resolveDeviceLanguage(),
 };
 
 type SettingsContextValue = {
@@ -70,6 +73,9 @@ function migrate(parsed: Record<string, unknown>): Settings {
   if (typeof parsed.hourlyRate === "number" && parsed.hourlyRate > 500) {
     merged.hourlyRate = DEFAULT_SETTINGS.hourlyRate;
   }
+  if (merged.appLanguage !== "en" && merged.appLanguage !== "ko") {
+    merged.appLanguage = resolveDeviceLanguage();
+  }
   return merged;
 }
 
@@ -82,15 +88,26 @@ export function SettingsProvider({ children }: { children: React.ReactNode }) {
       .then((raw) => {
         if (raw) {
           const parsed = JSON.parse(raw) as Record<string, unknown>;
-          setSettings(migrate(parsed));
+          const next = migrate(parsed);
+          setSettings(next);
+          applyAppLanguage(next.appLanguage);
         }
       })
       .finally(() => setLoaded(true));
   }, []);
 
+  useEffect(() => {
+    if (loaded) {
+      applyAppLanguage(settings.appLanguage);
+    }
+  }, [loaded, settings.appLanguage]);
+
   const updateSettings = useCallback((patch: Partial<Settings>) => {
     setSettings((prev) => {
       const next = { ...prev, ...patch };
+      if (patch.appLanguage) {
+        applyAppLanguage(next.appLanguage);
+      }
       void AsyncStorage.setItem(
         STORAGE_KEY,
         JSON.stringify({ ...next, _version: SETTINGS_VERSION })
