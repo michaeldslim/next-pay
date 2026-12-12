@@ -1,37 +1,123 @@
-import type { PaySchedule } from "./types";
+import type { PayPeriod, PaySchedule, WorkWeek } from "./types";
+
+function period(payDate: string, workWeeks: WorkWeek[]): PayPeriod {
+  return {
+    payDate,
+    periodStart: workWeeks[0].start,
+    periodEnd: workWeeks[workWeeks.length - 1].end,
+    workWeeks,
+  };
+}
 
 /**
- * 2027 bi-weekly schedule from the 2026 pattern (Mon–Sun periods, pay-date rules).
- * Not a plain +1-year copy — weeks align to the 2027 calendar.
+ * 2027 payroll schedule projected from the 2026 table:
+ * same paycheck week counts, Mon–Sun weeks continued from 2026, pay-date rules applied.
+ * Update when the official 2027 table is published.
  */
 export const BIWEEKLY_2027: PaySchedule = {
   id: "biweekly-2027",
-  label: "Bi-weekly payroll 2027",
+  label: "Payroll schedule 2027",
   year: 2027,
   periods: [
-    { payDate: "2027-01-15", periodStart: "2026-12-14", periodEnd: "2027-01-03" },
-    { payDate: "2027-01-29", periodStart: "2027-01-04", periodEnd: "2027-01-17" },
-    { payDate: "2027-02-15", periodStart: "2027-01-18", periodEnd: "2027-01-31" },
-    { payDate: "2027-02-26", periodStart: "2027-02-01", periodEnd: "2027-02-14" },
-    { payDate: "2027-03-15", periodStart: "2027-02-15", periodEnd: "2027-02-28" },
-    { payDate: "2027-03-31", periodStart: "2027-03-01", periodEnd: "2027-03-14" },
-    { payDate: "2027-04-15", periodStart: "2027-03-15", periodEnd: "2027-03-28" },
-    { payDate: "2027-04-30", periodStart: "2027-03-29", periodEnd: "2027-04-18" },
-    { payDate: "2027-05-14", periodStart: "2027-04-19", periodEnd: "2027-05-02" },
-    { payDate: "2027-05-31", periodStart: "2027-05-03", periodEnd: "2027-05-16" },
-    { payDate: "2027-06-15", periodStart: "2027-05-17", periodEnd: "2027-05-30" },
-    { payDate: "2027-06-30", periodStart: "2027-05-31", periodEnd: "2027-06-13" },
-    { payDate: "2027-07-15", periodStart: "2027-06-14", periodEnd: "2027-07-04" },
-    { payDate: "2027-07-30", periodStart: "2027-07-05", periodEnd: "2027-07-18" },
-    { payDate: "2027-08-13", periodStart: "2027-07-19", periodEnd: "2027-08-01" },
-    { payDate: "2027-08-31", periodStart: "2027-08-02", periodEnd: "2027-08-15" },
-    { payDate: "2027-09-15", periodStart: "2027-08-16", periodEnd: "2027-08-29" },
-    { payDate: "2027-09-30", periodStart: "2027-08-30", periodEnd: "2027-09-12" },
-    { payDate: "2027-10-15", periodStart: "2027-09-13", periodEnd: "2027-09-26" },
-    { payDate: "2027-10-29", periodStart: "2027-09-27", periodEnd: "2027-10-17" },
-    { payDate: "2027-11-15", periodStart: "2027-10-18", periodEnd: "2027-10-31" },
-    { payDate: "2027-11-30", periodStart: "2027-11-01", periodEnd: "2027-11-14" },
-    { payDate: "2027-12-15", periodStart: "2027-11-15", periodEnd: "2027-11-28" },
-    { payDate: "2027-12-31", periodStart: "2027-11-29", periodEnd: "2027-12-12" },
+    period("2027-01-15", [
+      { start: "2026-12-14", end: "2026-12-20" },
+      { start: "2026-12-21", end: "2026-12-27" },
+      { start: "2026-12-28", end: "2027-01-03" },
+    ]),
+    period("2027-01-29", [
+      { start: "2027-01-04", end: "2027-01-10" },
+      { start: "2027-01-11", end: "2027-01-17" },
+    ]),
+    period("2027-02-15", [
+      { start: "2027-01-18", end: "2027-01-24" },
+      { start: "2027-01-25", end: "2027-01-31" },
+    ]),
+    period("2027-02-26", [
+      { start: "2027-02-01", end: "2027-02-07" },
+      { start: "2027-02-08", end: "2027-02-14" },
+    ]),
+    period("2027-03-15", [
+      { start: "2027-02-15", end: "2027-02-21" },
+      { start: "2027-02-22", end: "2027-02-28" },
+    ]),
+    period("2027-03-31", [
+      { start: "2027-03-01", end: "2027-03-07" },
+      { start: "2027-03-08", end: "2027-03-14" },
+    ]),
+    period("2027-04-15", [
+      { start: "2027-03-15", end: "2027-03-21" },
+      { start: "2027-03-22", end: "2027-03-28" },
+    ]),
+    period("2027-04-30", [
+      { start: "2027-03-29", end: "2027-04-04" },
+      { start: "2027-04-05", end: "2027-04-11" },
+      { start: "2027-04-12", end: "2027-04-18" },
+    ]),
+    period("2027-05-14", [
+      { start: "2027-04-19", end: "2027-04-25" },
+      { start: "2027-04-26", end: "2027-05-02" },
+    ]),
+    period("2027-05-31", [
+      { start: "2027-05-03", end: "2027-05-09" },
+      { start: "2027-05-10", end: "2027-05-16" },
+    ]),
+    period("2027-06-15", [
+      { start: "2027-05-17", end: "2027-05-23" },
+      { start: "2027-05-24", end: "2027-05-30" },
+    ]),
+    period("2027-06-30", [
+      { start: "2027-05-31", end: "2027-06-06" },
+      { start: "2027-06-07", end: "2027-06-13" },
+    ]),
+    period("2027-07-15", [
+      { start: "2027-06-14", end: "2027-06-20" },
+      { start: "2027-06-21", end: "2027-06-27" },
+      { start: "2027-06-28", end: "2027-07-04" },
+    ]),
+    period("2027-07-30", [
+      { start: "2027-07-05", end: "2027-07-11" },
+      { start: "2027-07-12", end: "2027-07-18" },
+    ]),
+    period("2027-08-13", [
+      { start: "2027-07-19", end: "2027-07-25" },
+      { start: "2027-07-26", end: "2027-08-01" },
+    ]),
+    period("2027-08-31", [
+      { start: "2027-08-02", end: "2027-08-08" },
+      { start: "2027-08-09", end: "2027-08-15" },
+    ]),
+    period("2027-09-15", [
+      { start: "2027-08-16", end: "2027-08-22" },
+      { start: "2027-08-23", end: "2027-08-29" },
+    ]),
+    period("2027-09-30", [
+      { start: "2027-08-30", end: "2027-09-05" },
+      { start: "2027-09-06", end: "2027-09-12" },
+    ]),
+    period("2027-10-15", [
+      { start: "2027-09-13", end: "2027-09-19" },
+      { start: "2027-09-20", end: "2027-09-26" },
+    ]),
+    period("2027-10-29", [
+      { start: "2027-09-27", end: "2027-10-03" },
+      { start: "2027-10-04", end: "2027-10-10" },
+      { start: "2027-10-11", end: "2027-10-17" },
+    ]),
+    period("2027-11-15", [
+      { start: "2027-10-18", end: "2027-10-24" },
+      { start: "2027-10-25", end: "2027-10-31" },
+    ]),
+    period("2027-11-30", [
+      { start: "2027-11-01", end: "2027-11-07" },
+      { start: "2027-11-08", end: "2027-11-14" },
+    ]),
+    period("2027-12-15", [
+      { start: "2027-11-15", end: "2027-11-21" },
+      { start: "2027-11-22", end: "2027-11-28" },
+    ]),
+    period("2027-12-31", [
+      { start: "2027-11-29", end: "2027-12-05" },
+      { start: "2027-12-06", end: "2027-12-12" },
+    ]),
   ],
 };
