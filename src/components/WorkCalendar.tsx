@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { Calendar, DateData } from "react-native-calendars";
@@ -36,12 +36,19 @@ export function WorkCalendar() {
     toggleDay,
     rangeDayPress,
     cancelRange,
+    calendarJumpToMonth,
   } = useWorkDays();
   const [mode, setMode] = useState<SelectionMode>("single");
   const [currentMonth, setCurrentMonth] = useState(() => {
     const d = new Date();
     return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
   });
+
+  useEffect(() => {
+    if (calendarJumpToMonth) {
+      setCurrentMonth(calendarJumpToMonth);
+    }
+  }, [calendarJumpToMonth]);
 
   const markedDates = useMemo((): MarkedDates => {
     const marks: MarkedDates = {};
@@ -125,7 +132,7 @@ export function WorkCalendar() {
         ) : null}
       </View>
       <Calendar
-        key={i18n.language}
+        key={`${i18n.language}-${currentMonth}`}
         current={`${currentMonth}-01`}
         onMonthChange={(m) => setCurrentMonth(m.dateString.slice(0, 7))}
         markingType="custom"
