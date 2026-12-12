@@ -1,5 +1,5 @@
 import { Ionicons } from "@expo/vector-icons";
-import React, { useMemo, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
   Alert,
@@ -12,12 +12,17 @@ import {
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import type { PayPeriod } from "../data/paySchedules/types";
+import {
+  findCurrentPayPeriodIndex,
+  isPayPeriodPast,
+} from "../data/paySchedules/payPeriodFocus";
 import { resolvePaySchedule } from "../data/paySchedules/paySchedule";
 import { useSettings } from "../context/SettingsContext";
 import { useWorkDays } from "../context/WorkDaysContext";
 import { colors, spacing } from "../theme";
-import { formatScheduleDate } from "../utils/formatScheduleDate";
 import { formatPayPeriodLines } from "../utils/formatPayPeriodLines";
+import { formatScheduleDate } from "../utils/formatScheduleDate";
+import { toDateKey } from "../utils/pay";
 
 type Props = {
   visible: boolean;
@@ -27,10 +32,14 @@ type Props = {
 function PeriodRow({
   period,
   language,
+  isPast,
+  onLayout,
   onPress,
 }: {
   period: PayPeriod;
   language: string;
+  isPast: boolean;
+  onLayout: (y: number) => void;
   onPress: () => void;
 }) {
   const { t } = useTranslation();
@@ -38,16 +47,26 @@ function PeriodRow({
   const weekLines = formatPayPeriodLines(period, language);
 
   return (
-    <Pressable style={styles.row} onPress={onPress}>
+    <Pressable
+      style={[styles.row, isPast && styles.rowPast]}
+      onPress={onPress}
+      onLayout={(e) => onLayout(e.nativeEvent.layout.y)}
+    >
       <View style={styles.rowMain}>
-        <Text style={styles.rowPay}>{t("paySchedule.payOn", { date: payLabel })}</Text>
+        <Text style={[styles.rowPay, isPast && styles.rowTextPast]}>
+          {t("paySchedule.payOn", { date: payLabel })}
+        </Text>
         {weekLines.map((line) => (
-          <Text key={line} style={styles.rowPeriod}>
+          <Text key={line} style={[styles.rowPeriod, isPast && styles.rowTextPast]}>
             {line}
           </Text>
         ))}
       </View>
-      <Ionicons name="chevron-forward" size={18} color={colors.textSecondary} />
+      <Ionicons
+        name="chevron-forward"
+        size={18}
+        color={isPast ? colors.weekendText : colors.textSecondary}
+      />
     </Pressable>
   );
 }
@@ -61,6 +80,52 @@ export function PayScheduleSheet({ visible, onClose }: Props) {
   const schedule = useMemo(
     () => resolvePaySchedule(year, settings.payFrequency),
     [year, settings.payFrequency]
+  );
+
+  const todayKey = useMemo(
+    () => (visible ? toDateKey(new Date()) : ""),
+    [visible]
+  );
+
+  const focusIndex = useMemo(
+    () => findCurrentPayPeriodIndex(schedule.periods, todayKey),
+    [schedule.periods, todayKey]
+  );
+
+  const scrollRef = useRef<ScrollView>(null);
+  const rowOffsetsRef = useRef<Record<number, number>>({});
+  const didScrollRef = useRef(false);
+
+  useEffect(() => {
+    if (!visible) {
+      didScrollRef.current = false;
+      rowOffsetsRef.current = {};
+      return;
+    }
+    didScrollRef.current = false;
+    rowOffsetsRef.current = {};
+  }, [visible, year, settings.payFrequency, schedule.periods.length]);
+
+  const scrollToFocus = useCallback(
+    (y: number) => {
+      if (!visible || didScrollRef.current || focusIndex < 0) return;
+      didScrollRef.current = true;
+      scrollRef.current?.scrollTo({
+        y: Math.max(0, y - spacing.md),
+        animated: true,
+      });
+    },
+    [focusIndex, visible]
+  );
+
+  const onRowLayout = useCallback(
+    (index: number, y: number) => {
+      rowOffsetsRef.current[index] = y;
+      if (index === focusIndex) {
+        scrollToFocus(y);
+      }
+    },
+    [focusIndex, scrollToFocus]
   );
 
   const confirmApply = (period: PayPeriod) => {
@@ -132,15 +197,21 @@ export function PayScheduleSheet({ visible, onClose }: Props) {
 
         <Text style={styles.subtitle}>{schedule.label}</Text>
 
-        <ScrollView style={styles.list} keyboardShouldPersistTaps="handled">
+        <ScrollView
+          ref={scrollRef}
+          style={styles.list}
+          keyboardShouldPersistTaps="handled"
+        >
           {schedule.periods.length === 0 ? (
             <Text style={styles.empty}>{t("paySchedule.empty")}</Text>
           ) : (
-            schedule.periods.map((period) => (
+            schedule.periods.map((period, index) => (
               <PeriodRow
                 key={`${period.payDate}-${period.periodStart}`}
                 period={period}
                 language={i18n.language}
+                isPast={todayKey ? isPayPeriodPast(period, todayKey) : false}
+                onLayout={(y) => onRowLayout(index, y)}
                 onPress={() => confirmApply(period)}
               />
             ))
@@ -210,6 +281,12 @@ const styles = StyleSheet.create({
     borderBottomWidth: StyleSheet.hairlineWidth,
     borderBottomColor: colors.border,
     backgroundColor: colors.surface,
+  },
+  rowPast: {
+    backgroundColor: colors.surfaceMuted,
+  },
+  rowTextPast: {
+    color: colors.weekendText,
   },
   rowMain: {
     flex: 1,
