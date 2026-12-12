@@ -1,16 +1,21 @@
-import {
-  FEDERAL_DEFAULT_PERCENT,
-  FilingStatus,
-  getStateByCode,
-} from "../data/usStates";
+import { FilingStatus, getStateByCode } from "../data/usStates";
 import type { Settings } from "../context/SettingsContext";
+import {
+  paychecksPerYear,
+  defaultFederalWithholdingRate,
+} from "./federalWithholding";
+import { roundCents } from "./money";
 
-/** 2024 rates — paycheck estimator only */
+/** Employee FICA — 2024 statutory rates (paycheck estimate). */
 const SOCIAL_SECURITY_RATE = 0.062;
 const MEDICARE_RATE = 0.0145;
 
 export type PayBreakdown = {
   gross: number;
+  /** Gross minus Section 125-style insurance (health/dental/vision). */
+  ficaWages: number;
+  /** Wages used for federal/state estimate (also minus 401(k)-style other). */
+  incomeTaxWages: number;
   federalTax: number;
   stateTax: number;
   socialSecurity: number;
@@ -25,11 +30,18 @@ export type PayBreakdown = {
   stateHasIncomeTax: boolean;
 };
 
-function federalRateFor(settings: Settings): number {
+function federalRateFor(
+  incomeTaxWages: number,
+  settings: Settings
+): number {
   if (settings.useCustomFederalRate) {
     return Math.max(0, settings.customFederalRate);
   }
-  return FEDERAL_DEFAULT_PERCENT[settings.filingStatus as FilingStatus];
+  return defaultFederalWithholdingRate(
+    incomeTaxWages,
+    paychecksPerYear(settings.payFrequency),
+    settings.filingStatus as FilingStatus
+  );
 }
 
 function stateRateFor(settings: Settings): number {
@@ -49,6 +61,24 @@ export function insurancePerPaycheck(settings: Settings): number {
   );
 }
 
+/** Pre-tax insurance (reduces FICA and income tax withholding bases). */
+export function pretaxInsuranceTotal(settings: Settings): number {
+  return Math.max(0, insurancePerPaycheck(settings));
+}
+
+/** Other pre-tax per pay (e.g. 401(k)) — reduces income tax base, not FICA. */
+export function pretaxOtherTotal(settings: Settings): number {
+  return Math.max(0, settings.otherDeductionsPerPaycheck);
+}
+
+export function ficaTaxableWages(gross: number, settings: Settings): number {
+  return Math.max(0, gross - pretaxInsuranceTotal(settings));
+}
+
+export function incomeTaxableWages(gross: number, settings: Settings): number {
+  return Math.max(0, ficaTaxableWages(gross, settings) - pretaxOtherTotal(settings));
+}
+
 export function calculatePayBreakdown(
   gross: number,
   settings: Settings
@@ -56,29 +86,38 @@ export function calculatePayBreakdown(
   const state = getStateByCode(settings.stateCode);
   const stateHasIncomeTax = state?.hasIncomeTax ?? false;
 
-  const federalRateUsed = federalRateFor(settings);
+  const insuranceTotal = pretaxInsuranceTotal(settings);
+  const otherDeductions = pretaxOtherTotal(settings);
+  const ficaWages = ficaTaxableWages(gross, settings);
+  const incomeTaxWages = incomeTaxableWages(gross, settings);
+
+  const federalRateUsed = federalRateFor(incomeTaxWages, settings);
   const stateRateUsed = stateRateFor(settings);
 
-  const federalTax = gross * (federalRateUsed / 100);
-  const stateTax = stateHasIncomeTax ? gross * (stateRateUsed / 100) : 0;
+  const federalTax = roundCents(
+    incomeTaxWages * (federalRateUsed / 100)
+  );
+  const stateTax = stateHasIncomeTax
+    ? roundCents(incomeTaxWages * (stateRateUsed / 100))
+    : 0;
 
   let socialSecurity = 0;
   let medicare = 0;
-  if (settings.includeFica && gross > 0) {
-    socialSecurity = gross * SOCIAL_SECURITY_RATE;
-    medicare = gross * MEDICARE_RATE;
+  if (settings.includeFica && ficaWages > 0) {
+    socialSecurity = roundCents(ficaWages * SOCIAL_SECURITY_RATE);
+    medicare = roundCents(ficaWages * MEDICARE_RATE);
   }
-  const ficaTotal = socialSecurity + medicare;
+  const ficaTotal = roundCents(socialSecurity + medicare);
 
-  const insuranceTotal = insurancePerPaycheck(settings);
-  const otherDeductions = Math.max(0, settings.otherDeductionsPerPaycheck);
-
-  const totalDeductions =
-    federalTax + stateTax + ficaTotal + insuranceTotal + otherDeductions;
-  const net = Math.max(0, gross - totalDeductions);
+  const totalDeductions = roundCents(
+    federalTax + stateTax + ficaTotal + insuranceTotal + otherDeductions
+  );
+  const net = roundCents(Math.max(0, gross - totalDeductions));
 
   return {
     gross,
+    ficaWages,
+    incomeTaxWages,
     federalTax,
     stateTax,
     socialSecurity,
