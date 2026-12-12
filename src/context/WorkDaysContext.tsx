@@ -7,7 +7,11 @@ import React, {
   useMemo,
   useState,
 } from "react";
+import { payPeriodWorkDayKeys } from "../data/paySchedules/payPeriodDays";
+import type { PayPeriod } from "../data/paySchedules/types";
 import { eachDayInRange, parseDateKey, toDateKey } from "../utils/pay";
+
+export type ApplyPayPeriodMode = "replace" | "merge";
 
 const STORAGE_KEY = "@next-pay/work-days";
 
@@ -30,6 +34,16 @@ type WorkDaysContextValue = WorkDaysState & {
   setDayHours: (dateKey: string, hours: number) => void;
   clearSelection: () => void;
   cancelRange: () => void;
+  /** YYYY-MM — calendar should open this month after applying a pay period. */
+  calendarJumpToMonth: string | null;
+  applyPayPeriod: (
+    period: PayPeriod,
+    options: {
+      mode: ApplyPayPeriodMode;
+      defaultHours: number;
+      excludeWeekends: boolean;
+    }
+  ) => void;
 };
 
 const WorkDaysContext = createContext<WorkDaysContextValue | null>(null);
@@ -53,6 +67,9 @@ function persistWorkDays(selectedDays: string[], hoursByDay: Record<string, numb
 export function WorkDaysProvider({ children }: { children: React.ReactNode }) {
   const [state, setState] = useState<WorkDaysState>(DEFAULT_STATE);
   const [loaded, setLoaded] = useState(false);
+  const [calendarJumpToMonth, setCalendarJumpToMonth] = useState<string | null>(
+    null
+  );
 
   useEffect(() => {
     AsyncStorage.getItem(STORAGE_KEY)
@@ -151,6 +168,45 @@ export function WorkDaysProvider({ children }: { children: React.ReactNode }) {
     setState((prev) => ({ ...prev, rangeAnchor: null }));
   }, []);
 
+  const applyPayPeriod = useCallback(
+    (
+      period: PayPeriod,
+      options: {
+        mode: ApplyPayPeriodMode;
+        defaultHours: number;
+        excludeWeekends: boolean;
+      }
+    ) => {
+      const keys = payPeriodWorkDayKeys(period, options.excludeWeekends);
+
+      setState((prev) => {
+        const set =
+          options.mode === "replace"
+            ? new Set<string>()
+            : new Set(prev.selectedDays);
+        let hoursByDay =
+          options.mode === "replace" ? {} : { ...prev.hoursByDay };
+
+        for (const k of keys) {
+          set.add(k);
+          if (hoursByDay[k] === undefined) {
+            hoursByDay = {
+              ...hoursByDay,
+              [k]: Math.min(24, Math.max(0, options.defaultHours)),
+            };
+          }
+        }
+
+        const selectedDays = sortKeys([...set]);
+        persistWorkDays(selectedDays, hoursByDay);
+        return { ...prev, selectedDays, hoursByDay, rangeAnchor: null };
+      });
+
+      setCalendarJumpToMonth(period.periodStart.slice(0, 7));
+    },
+    []
+  );
+
   const value = useMemo<WorkDaysContextValue>(
     () => ({
       ...state,
@@ -160,8 +216,20 @@ export function WorkDaysProvider({ children }: { children: React.ReactNode }) {
       setDayHours,
       clearSelection,
       cancelRange,
+      calendarJumpToMonth,
+      applyPayPeriod,
     }),
-    [state, loaded, toggleDay, rangeDayPress, setDayHours, clearSelection, cancelRange]
+    [
+      state,
+      loaded,
+      toggleDay,
+      rangeDayPress,
+      setDayHours,
+      clearSelection,
+      cancelRange,
+      calendarJumpToMonth,
+      applyPayPeriod,
+    ]
   );
 
   return (
