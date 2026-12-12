@@ -104,7 +104,7 @@ function SwitchRow({
 
 const LANGUAGE_OPTIONS: AppLanguage[] = ["en", "ko"];
 
-const PAY_FREQUENCY_OPTIONS: PayFrequency[] = ["biweekly26", "semimonthly24"];
+const PAY_FREQUENCY_OPTIONS: PayFrequency[] = ["semimonthly24", "biweekly26"];
 
 const FILING_KEYS: FilingStatus[] = ["single", "married", "head"];
 

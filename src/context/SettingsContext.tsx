@@ -34,7 +34,7 @@ export type Settings = {
   visionInsurancePerPaycheck: number;
   otherDeductionsPerPaycheck: number;
   appLanguage: AppLanguage;
-  /** Bi-weekly (26) vs semi-monthly (24 on the 15th and last day of month). */
+  /** 26 paychecks every two work weeks vs 24-payroll-table schedule. */
   payFrequency: PayFrequency;
 };
 
