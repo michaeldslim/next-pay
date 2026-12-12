@@ -2,7 +2,7 @@
   "expo": {
     "name": "Next Pay",
     "slug": "next-pay",
-    "version": "1.1.0",
+    "version": "1.1.5",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
@@ -39,7 +39,7 @@
     "updates": {
       "url": "https://u.expo.dev/12c9d558-ad5c-4cc9-8846-fa53e6169a46"
     },
-    "runtimeVersion": "1.1.0",
+    "runtimeVersion": "1.1.5",
     "owner": "mike008"
   }
 }
