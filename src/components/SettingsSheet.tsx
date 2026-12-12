@@ -13,13 +13,10 @@ import {
   TextInput,
   View,
 } from "react-native";
+import { useTranslation } from "react-i18next";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import {
-  FILING_STATUS_LABELS,
-  FilingStatus,
-  NO_STATE_INCOME_TAX_NOTE,
-  getStateByCode,
-} from "../data/usStates";
+import { FilingStatus, getStateByCode } from "../data/usStates";
+import { AppLanguage } from "../i18n";
 import { useSettings } from "../context/SettingsContext";
 import { colors, radius, spacing } from "../theme";
 import { StatePicker } from "./StatePicker";
@@ -104,7 +101,24 @@ function SwitchRow({
   );
 }
 
+const LANGUAGE_OPTIONS: AppLanguage[] = ["en", "ko"];
+
+const FILING_KEYS: FilingStatus[] = ["single", "married", "head"];
+
+function filingLabelKey(key: FilingStatus): "settings.filingSingle" | "settings.filingMarried" | "settings.filingHead" {
+  if (key === "married") return "settings.filingMarried";
+  if (key === "head") return "settings.filingHead";
+  return "settings.filingSingle";
+}
+
+function languageLabelKey(
+  key: AppLanguage
+): "settings.langEn" | "settings.langKo" {
+  return key === "ko" ? "settings.langKo" : "settings.langEn";
+}
+
 export function SettingsSheet({ visible, onClose }: Props) {
+  const { t } = useTranslation();
   const { settings, updateSettings, resetBenefitsToDefault, setHourlyRate, setDefaultHours, setExcludeWeekends } =
     useSettings();
   const [statePickerOpen, setStatePickerOpen] = useState(false);
@@ -179,7 +193,7 @@ export function SettingsSheet({ visible, onClose }: Props) {
           ]}
         >
           <View style={styles.handle} />
-          <Text style={styles.title}>Settings</Text>
+          <Text style={styles.title}>{t("settings.title")}</Text>
 
           <ScrollView
             ref={scrollRef}
@@ -196,50 +210,74 @@ export function SettingsSheet({ visible, onClose }: Props) {
             }}
             scrollEventThrottle={16}
           >
-            <SectionTitle>Pay & schedule</SectionTitle>
+            <SectionTitle>{t("settings.language")}</SectionTitle>
+            <View style={styles.segmentRow}>
+              {LANGUAGE_OPTIONS.map((key) => (
+                <Pressable
+                  key={key}
+                  style={[
+                    styles.segment,
+                    settings.appLanguage === key && styles.segmentActive,
+                  ]}
+                  onPress={() => updateSettings({ appLanguage: key })}
+                >
+                  <Text
+                    style={[
+                      styles.segmentText,
+                      settings.appLanguage === key && styles.segmentTextActive,
+                    ]}
+                    numberOfLines={2}
+                  >
+                    {t(languageLabelKey(key))}
+                  </Text>
+                </Pressable>
+              ))}
+            </View>
+
+            <SectionTitle>{t("settings.sectionPay")}</SectionTitle>
             <NumericField
               fieldKey={`rate-${visible}`}
-              label="Hourly wage"
+              label={t("settings.hourlyWage")}
               value={settings.hourlyRate}
               onChange={setHourlyRate}
-              suffix="/ hr"
+              suffix={t("common.perHour")}
               onFocusField={scrollFieldIntoView}
             />
             <NumericField
               fieldKey={`hours-${visible}`}
-              label="Default hours per day"
+              label={t("settings.defaultHours")}
               value={settings.defaultHoursPerDay}
               onChange={setDefaultHours}
-              suffix="h"
+              suffix={t("common.hoursShort")}
               onFocusField={scrollFieldIntoView}
             />
             <SwitchRow
-              label="Exclude Sat & Sun"
-              hint="Skip weekends on the calendar; pick individual weekdays off manually."
+              label={t("settings.excludeWeekends")}
+              hint={t("settings.excludeWeekendsHint")}
               value={settings.excludeWeekends}
               onValueChange={setExcludeWeekends}
             />
 
-            <SectionTitle>Taxes (US)</SectionTitle>
+            <SectionTitle>{t("settings.sectionTax")}</SectionTitle>
             <Pressable
               style={styles.selectRow}
               onPress={() => setStatePickerOpen(true)}
             >
               <View>
-                <Text style={styles.fieldLabel}>Work state</Text>
+                <Text style={styles.fieldLabel}>{t("settings.workState")}</Text>
                 <Text style={styles.selectValue}>
                   {state?.name ?? settings.stateCode} ({settings.stateCode})
                 </Text>
                 {!stateHasTax ? (
-                  <Text style={styles.hint}>{NO_STATE_INCOME_TAX_NOTE}</Text>
+                  <Text style={styles.hint}>{t("settings.noStateTaxNote")}</Text>
                 ) : null}
               </View>
               <Text style={styles.chevron}>›</Text>
             </Pressable>
 
-            <Text style={styles.fieldLabel}>Federal filing status</Text>
+            <Text style={styles.fieldLabel}>{t("settings.filingStatus")}</Text>
             <View style={styles.segmentRow}>
-              {(Object.keys(FILING_STATUS_LABELS) as FilingStatus[]).map((key) => (
+              {FILING_KEYS.map((key) => (
                 <Pressable
                   key={key}
                   style={[
@@ -255,15 +293,15 @@ export function SettingsSheet({ visible, onClose }: Props) {
                     ]}
                     numberOfLines={2}
                   >
-                    {key === "married" ? "Married" : key === "head" ? "HoH" : "Single"}
+                    {t(filingLabelKey(key))}
                   </Text>
                 </Pressable>
               ))}
             </View>
 
             <SwitchRow
-              label="Custom federal withholding %"
-              hint="Off uses an estimated rate for your filing status."
+              label={t("settings.customFederal")}
+              hint={t("settings.customFederalHint")}
               value={settings.useCustomFederalRate}
               onValueChange={(useCustomFederalRate) =>
                 updateSettings({ useCustomFederalRate })
@@ -272,12 +310,12 @@ export function SettingsSheet({ visible, onClose }: Props) {
             {settings.useCustomFederalRate ? (
               <NumericField
                 fieldKey="fed-rate"
-                label="Federal withholding rate"
+                label={t("settings.federalRate")}
                 value={settings.customFederalRate}
                 onChange={(customFederalRate) =>
                   updateSettings({ customFederalRate: Math.min(50, Math.max(0, customFederalRate)) })
                 }
-                suffix="%"
+                suffix={t("common.percent")}
                 onFocusField={scrollFieldIntoView}
               />
             ) : null}
@@ -285,8 +323,11 @@ export function SettingsSheet({ visible, onClose }: Props) {
             {stateHasTax ? (
               <>
                 <SwitchRow
-                  label="Custom state withholding %"
-                  hint={`Off uses ~${state?.defaultWithholdingPercent}% estimate for ${state?.name}.`}
+                  label={t("settings.customState")}
+                  hint={t("settings.customStateHint", {
+                    rate: state?.defaultWithholdingPercent,
+                    state: state?.name,
+                  })}
                   value={settings.useCustomStateRate}
                   onValueChange={(useCustomStateRate) =>
                     updateSettings({ useCustomStateRate })
@@ -295,87 +336,83 @@ export function SettingsSheet({ visible, onClose }: Props) {
                 {settings.useCustomStateRate ? (
                   <NumericField
                     fieldKey="state-rate"
-                    label="State withholding rate"
+                    label={t("settings.stateRate")}
                     value={settings.customStateRate}
                     onChange={(customStateRate) =>
                       updateSettings({
                         customStateRate: Math.min(15, Math.max(0, customStateRate)),
                       })
                     }
-                    suffix="%"
+                    suffix={t("common.percent")}
                     onFocusField={scrollFieldIntoView}
                   />
                 ) : null}
               </>
             ) : (
               <Text style={styles.infoBox}>
-                State income tax is $0 for {state?.name}. Federal income tax and FICA still apply.
+                {t("settings.stateZeroNote", { state: state?.name })}
               </Text>
             )}
 
             <SwitchRow
-              label="Include FICA (Social Security & Medicare)"
-              hint="Employee share: 6.2% + 1.45% of gross (estimate)."
+              label={t("settings.includeFica")}
+              hint={t("settings.includeFicaHint")}
               value={settings.includeFica}
               onValueChange={(includeFica) => updateSettings({ includeFica })}
             />
 
-            <SectionTitle>Insurance & deductions (per paycheck)</SectionTitle>
-            <Text style={styles.hintBlock}>
-              Fixed amounts taken each pay period. Edit below or restore defaults.
-            </Text>
+            <SectionTitle>{t("settings.sectionInsurance")}</SectionTitle>
+            <Text style={styles.hintBlock}>{t("settings.insuranceHint")}</Text>
             <NumericField
               fieldKey="health"
-              label="Health insurance"
+              label={t("settings.health")}
               value={settings.healthInsurancePerPaycheck}
               onChange={(healthInsurancePerPaycheck) =>
                 updateSettings({ healthInsurancePerPaycheck: Math.max(0, healthInsurancePerPaycheck) })
               }
-              suffix="$"
+              suffix={t("common.dollar")}
               onFocusField={scrollFieldIntoView}
             />
             <NumericField
               fieldKey="dental"
-              label="Dental"
+              label={t("settings.dental")}
               value={settings.dentalInsurancePerPaycheck}
               onChange={(dentalInsurancePerPaycheck) =>
                 updateSettings({ dentalInsurancePerPaycheck: Math.max(0, dentalInsurancePerPaycheck) })
               }
-              suffix="$"
+              suffix={t("common.dollar")}
               onFocusField={scrollFieldIntoView}
             />
             <NumericField
               fieldKey="vision"
-              label="Vision"
+              label={t("settings.vision")}
               value={settings.visionInsurancePerPaycheck}
               onChange={(visionInsurancePerPaycheck) =>
                 updateSettings({ visionInsurancePerPaycheck: Math.max(0, visionInsurancePerPaycheck) })
               }
-              suffix="$"
+              suffix={t("common.dollar")}
               onFocusField={scrollFieldIntoView}
             />
             <NumericField
               fieldKey="other"
-              label="Other pre-tax deductions"
-              hint="401(k), HSA, union dues, etc. (flat $ per paycheck)."
+              label={t("settings.otherDeductions")}
+              hint={t("settings.otherDeductionsHint")}
               value={settings.otherDeductionsPerPaycheck}
               onChange={(otherDeductionsPerPaycheck) =>
                 updateSettings({ otherDeductionsPerPaycheck: Math.max(0, otherDeductionsPerPaycheck) })
               }
-              suffix="$"
+              suffix={t("common.dollar")}
               onFocusField={scrollFieldIntoView}
             />
             <Pressable style={styles.linkButton} onPress={resetBenefitsToDefault}>
-              <Text style={styles.linkButtonText}>Reset insurance to defaults</Text>
+              <Text style={styles.linkButtonText}>{t("settings.resetBenefits")}</Text>
             </Pressable>
 
-            <Text style={styles.disclaimer}>
-              Estimates only — not tax or legal advice. Actual withholdings depend on your W-4, employer, and pay frequency.
-            </Text>
+            <Text style={styles.disclaimer}>{t("settings.disclaimer")}</Text>
           </ScrollView>
 
           <Pressable style={styles.doneButton} onPress={onClose}>
-            <Text style={styles.doneText}>Done</Text>
+            <Text style={styles.doneText}>{t("common.done")}</Text>
           </Pressable>
         </View>
       </KeyboardAvoidingView>

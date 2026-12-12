@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
 import {
   Modal,
   Pressable,
@@ -9,7 +10,7 @@ import {
   View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { NO_STATE_INCOME_TAX_NOTE, US_STATES, getStateByCode } from "../data/usStates";
+import { US_STATES, getStateByCode } from "../data/usStates";
 import { colors, radius, spacing } from "../theme";
 
 type Props = {
@@ -20,6 +21,7 @@ type Props = {
 };
 
 export function StatePicker({ visible, selectedCode, onSelect, onClose }: Props) {
+  const { t } = useTranslation();
   const [query, setQuery] = useState("");
 
   const filtered = useMemo(() => {
@@ -34,18 +36,20 @@ export function StatePicker({ visible, selectedCode, onSelect, onClose }: Props)
   const noTax = filtered.filter((s) => !s.hasIncomeTax);
   const withTax = filtered.filter((s) => s.hasIncomeTax);
 
+  const selectedState = getStateByCode(selectedCode);
+
   return (
     <Modal visible={visible} animationType="slide" onRequestClose={onClose}>
       <SafeAreaView style={styles.container} edges={["top", "left", "right", "bottom"]}>
         <View style={styles.header}>
-          <Text style={styles.title}>Select state</Text>
+          <Text style={styles.title}>{t("statePicker.title")}</Text>
           <Pressable onPress={onClose} hitSlop={12}>
-            <Text style={styles.close}>Done</Text>
+            <Text style={styles.close}>{t("statePicker.done")}</Text>
           </Pressable>
         </View>
         <TextInput
           style={styles.search}
-          placeholder="Search state"
+          placeholder={t("statePicker.search")}
           placeholderTextColor={colors.textSecondary}
           value={query}
           onChangeText={setQuery}
@@ -54,7 +58,7 @@ export function StatePicker({ visible, selectedCode, onSelect, onClose }: Props)
         <ScrollView keyboardShouldPersistTaps="handled">
           {noTax.length > 0 ? (
             <>
-              <Text style={styles.section}>No state income tax</Text>
+              <Text style={styles.section}>{t("statePicker.noStateTaxSection")}</Text>
               {noTax.map((s) => (
                 <StateRow
                   key={s.code}
@@ -71,14 +75,16 @@ export function StatePicker({ visible, selectedCode, onSelect, onClose }: Props)
           ) : null}
           {withTax.length > 0 ? (
             <>
-              <Text style={styles.section}>State income tax</Text>
+              <Text style={styles.section}>{t("statePicker.stateTaxSection")}</Text>
               {withTax.map((s) => (
                 <StateRow
                   key={s.code}
                   code={s.code}
                   name={s.name}
                   selected={s.code === selectedCode}
-                  subtitle={`~${s.defaultWithholdingPercent}% default`}
+                  subtitle={t("statePicker.defaultRate", {
+                    rate: s.defaultWithholdingPercent,
+                  })}
                   onPress={() => {
                     onSelect(s.code);
                     onClose();
@@ -88,8 +94,8 @@ export function StatePicker({ visible, selectedCode, onSelect, onClose }: Props)
             </>
           ) : null}
         </ScrollView>
-        {getStateByCode(selectedCode) && !getStateByCode(selectedCode)!.hasIncomeTax ? (
-          <Text style={styles.footerNote}>{NO_STATE_INCOME_TAX_NOTE}</Text>
+        {selectedState && !selectedState.hasIncomeTax ? (
+          <Text style={styles.footerNote}>{t("settings.noStateTaxNote")}</Text>
         ) : null}
       </SafeAreaView>
     </Modal>
