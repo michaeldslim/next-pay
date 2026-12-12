@@ -11,7 +11,21 @@
   },
   "home": {
     "tagline": "Work days · taxes · take-home",
-    "settingsA11y": "Settings"
+    "settingsA11y": "Settings",
+    "payScheduleA11y": "Pay schedule"
+  },
+  "paySchedule": {
+    "title": "Pay schedule",
+    "close": "Close",
+    "prevYear": "Previous year",
+    "nextYear": "Next year",
+    "payOn": "Pay {{date}}",
+    "periodRange": "{{start}} – {{end}}",
+    "applyTitle": "Use this pay period?",
+    "applyMessage": "Pay {{payDate}}\n{{weeks}}",
+    "applyReplace": "Replace selection",
+    "applyMerge": "Add to selection",
+    "empty": "No pay dates for this year with your current schedule setting."
   },
   "summary": {
     "takeHome": "Estimated take-home",
@@ -61,9 +75,9 @@
     "sectionPay": "Pay & schedule",
     "payFrequency": "Paychecks per year",
     "payFrequencyBiweekly26": "26 (bi-weekly)",
-    "payFrequencySemimonthly24": "24 (15th & month end)",
-    "payFrequencyBiweekly26Hint": "Every two weeks (built-in schedule when available for that year).",
-    "payFrequencySemimonthly24Hint": "Paid on the 15th and the last day of each month (24 per year).",
+    "payFrequencySemimonthly24": "24 (payroll schedule)",
+    "payFrequencyBiweekly26Hint": "Paid every two work weeks (26 paychecks per year).",
+    "payFrequencySemimonthly24Hint": "Employer-style schedule with 24 pay dates (work weeks per row).",
     "hourlyWage": "Hourly wage",
     "defaultHours": "Default hours per day",
     "excludeWeekends": "Exclude Sat & Sun",

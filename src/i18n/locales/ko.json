@@ -11,7 +11,21 @@
   },
   "home": {
     "tagline": "근무일 · 세금 · 실수령",
-    "settingsA11y": "설정"
+    "settingsA11y": "설정",
+    "payScheduleA11y": "급여 스케줄"
+  },
+  "paySchedule": {
+    "title": "급여 스케줄",
+    "close": "닫기",
+    "prevYear": "이전 해",
+    "nextYear": "다음 해",
+    "payOn": "지급일 {{date}}",
+    "periodRange": "{{start}} – {{end}}",
+    "applyTitle": "이 급여 구간을 적용할까요?",
+    "applyMessage": "지급일 {{payDate}}\n{{weeks}}",
+    "applyReplace": "선택 교체",
+    "applyMerge": "선택에 추가",
+    "empty": "현재 급여 설정으로는 이 해에 표시할 지급일이 없습니다."
   },
   "summary": {
     "takeHome": "예상 실수령",
@@ -61,9 +75,9 @@
     "sectionPay": "급여·스케줄",
     "payFrequency": "연간 급여 횟수",
     "payFrequencyBiweekly26": "26회 (격주)",
-    "payFrequencySemimonthly24": "24회 (15일·말일)",
-    "payFrequencyBiweekly26Hint": "2주마다 (해당 연도에 내장 스케줄이 있으면 그 방식을 사용).",
-    "payFrequencySemimonthly24Hint": "매달 15일과 해당 월 마지막 날에 지급 (연 24회).",
+    "payFrequencySemimonthly24": "24회 (급여 표)",
+    "payFrequencyBiweekly26Hint": "근무 2주마다 지급 (연 26회).",
+    "payFrequencySemimonthly24Hint": "회사 급여 표 방식, 연 24회 (근무 주 단위).",
     "hourlyWage": "시간당 임금",
     "defaultHours": "기본 일일 근무 시간",
     "excludeWeekends": "토·일 제외",
