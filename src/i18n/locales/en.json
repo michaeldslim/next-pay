@@ -79,7 +79,7 @@
     "payFrequencyBiweekly26Hint": "Paid every two work weeks (26 paychecks per year).",
     "payFrequencySemimonthly24Hint": "Employer-style schedule with 24 pay dates (work weeks per row).",
     "hourlyWage": "Hourly wage",
-    "yearlyGross": "≈ {{amount}}/yr ({{hours}} h/day × 5 days × 52 weeks)",
+    "yearlyGross": "≈ {{amount}}/yr ({{hours}}hr × 5d × 52w)",
     "defaultHours": "Default hours per day",
     "excludeWeekends": "Exclude Sat & Sun",
     "excludeWeekendsHint": "Skip weekends on the calendar; pick individual weekdays off manually.",

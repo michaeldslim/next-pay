@@ -79,7 +79,7 @@
     "payFrequencyBiweekly26Hint": "근무 2주마다 지급 (연 26회).",
     "payFrequencySemimonthly24Hint": "회사 급여 표 방식, 연 24회 (근무 주 단위).",
     "hourlyWage": "시간당 임금",
-    "yearlyGross": "연간 약 {{amount}} (하루 {{hours}}시간 × 주 5일 × 52주)",
+    "yearlyGross": "연간 약 {{amount}} ({{hours}}h × 5일 × 52주)",
     "defaultHours": "기본 일일 근무 시간",
     "excludeWeekends": "토·일 제외",
     "excludeWeekendsHint": "캘린더에서 주말을 건너뛰고, 평일 중 쉬는 날은 직접 빼서 선택하세요.",

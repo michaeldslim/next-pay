@@ -302,7 +302,9 @@ export function SettingsSheet({ visible, onClose }: Props) {
                       settings.defaultHoursPerDay
                     )
                   ),
-                  hours: settings.defaultHoursPerDay,
+                  hours: Number.isInteger(settings.defaultHoursPerDay)
+                    ? settings.defaultHoursPerDay
+                    : settings.defaultHoursPerDay.toFixed(1),
                 })}
               </Text>
             ) : null}
