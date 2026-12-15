@@ -17,10 +17,9 @@ const WITHHOLDING_RATE_BY_ANNUAL_WAGES: Record<
 > = {
   married: [
     { upTo: 30_000, rate: 0.035 },
-    { upTo: 50_000, rate: 0.048 },
+    { upTo: 50_000, rate: 0.022655 },
     { upTo: 75_000, rate: 0.0613 },
-    // ~$87k annual income-tax wages ($3,629/check × 24, no §125)
-    { upTo: 92_000, rate: 0.069957 },
+    { upTo: 92_000, rate: 0.0698295 },
     { upTo: 100_000, rate: 0.071 },
     { upTo: 150_000, rate: 0.082 },
     { upTo: 250_000, rate: 0.095 },
