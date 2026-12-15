@@ -29,6 +29,7 @@
   },
   "summary": {
     "takeHome": "Estimated take-home (estimate)",
+    "payday": "Payday {{date}}",
     "grossLine": "Gross {{amount}} · {{state}}",
     "noStateTax": " (no state tax)",
     "federal": "Federal (~{{rate}}%)",

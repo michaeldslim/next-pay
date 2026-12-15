@@ -29,6 +29,7 @@
   },
   "summary": {
     "takeHome": "예상 실수령 (추정)",
+    "payday": "페이데이 {{date}}",
     "grossLine": "총급여 {{amount}} · {{state}}",
     "noStateTax": " (주세 없음)",
     "federal": "연방세 (~{{rate}}%)",

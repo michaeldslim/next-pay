@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import { StyleSheet, Text, View } from "react-native";
 import type { PayBreakdown } from "../utils/deductions";
 import { colors, radius, spacing } from "../theme";
+import { formatScheduleDate } from "../utils/formatScheduleDate";
 import { formatCurrency } from "../utils/pay";
 
 type Props = {
@@ -12,6 +13,7 @@ type Props = {
   totalHours: number;
   hourlyRate: number;
   stateCode: string;
+  payPeriodPayDate?: string | null;
 };
 
 function DeductionLine({
@@ -38,8 +40,9 @@ export function PaySummaryCard({
   totalHours,
   hourlyRate,
   stateCode,
+  payPeriodPayDate,
 }: Props) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
 
   return (
     <LinearGradient
@@ -48,7 +51,16 @@ export function PaySummaryCard({
       end={{ x: 1, y: 1 }}
       style={styles.card}
     >
-      <Text style={styles.label}>{t("summary.takeHome")}</Text>
+      <View style={styles.labelRow}>
+        <Text style={styles.label}>{t("summary.takeHome")}</Text>
+        {payPeriodPayDate ? (
+          <Text style={styles.payday}>
+            {t("summary.payday", {
+              date: formatScheduleDate(payPeriodPayDate, i18n.language),
+            })}
+          </Text>
+        ) : null}
+      </View>
       <Text style={styles.amount}>{formatCurrency(breakdown.net)}</Text>
       <Text style={styles.gross}>
         {t("summary.grossLine", {
@@ -124,11 +136,27 @@ const styles = StyleSheet.create({
     shadowRadius: 16,
     elevation: 8,
   },
+  labelRow: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    alignItems: "center",
+    gap: spacing.sm,
+  },
   label: {
     color: "rgba(255,255,255,0.85)",
     fontSize: 14,
     fontWeight: "600",
     letterSpacing: 0.3,
+  },
+  payday: {
+    color: "rgba(255,255,255,0.95)",
+    fontSize: 13,
+    fontWeight: "700",
+    backgroundColor: "rgba(255,255,255,0.18)",
+    paddingHorizontal: spacing.sm,
+    paddingVertical: 2,
+    borderRadius: radius.sm,
+    overflow: "hidden",
   },
   amount: {
     color: colors.textOnPrimary,

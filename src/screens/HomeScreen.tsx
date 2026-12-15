@@ -29,7 +29,12 @@ export function HomeScreen() {
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
   const { settings } = useSettings();
-  const { selectedDays, hoursByDay } = useWorkDays();
+  const {
+    selectedDays,
+    hoursByDay,
+    payPeriodPayDate,
+    loaded: workDaysLoaded,
+  } = useWorkDays();
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [payScheduleOpen, setPayScheduleOpen] = useState(false);
   const [summaryBlockHeight, setSummaryBlockHeight] = useState(0);
@@ -70,6 +75,14 @@ export function HomeScreen() {
     !settingsOpen &&
     !payScheduleOpen;
 
+  if (!workDaysLoaded) {
+    return (
+      <Screen style={styles.root} edges={["top", "left", "right"]}>
+        <View />
+      </Screen>
+    );
+  }
+
   return (
     <Screen style={styles.root} edges={["top", "left", "right"]}>
       <View style={styles.header}>
@@ -100,6 +113,7 @@ export function HomeScreen() {
           visible={chipVisible}
           netPay={breakdown.net}
           grossPay={breakdown.gross}
+          payPeriodPayDate={payPeriodPayDate}
         />
 
         <ScrollView
@@ -121,6 +135,7 @@ export function HomeScreen() {
             totalHours={totalHours}
             hourlyRate={settings.hourlyRate}
             stateCode={settings.stateCode}
+            payPeriodPayDate={payPeriodPayDate}
           />
         </View>
         <View style={styles.sectionGap} />
