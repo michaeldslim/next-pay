@@ -1,8 +1,8 @@
 import type { PayPeriod } from "./types";
 
-/** Paycheck date is before today (work may have ended earlier; pay still “current”). */
+/** Paycheck date is today or earlier — show as past in the schedule list. */
 export function isPayPeriodPast(period: PayPeriod, todayKey: string): boolean {
-  return period.payDate < todayKey;
+  return period.payDate <= todayKey;
 }
 
 /** Row to show for “this pay term” — in-progress, else next relevant, else last. */
