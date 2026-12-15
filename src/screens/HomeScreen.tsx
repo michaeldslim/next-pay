@@ -16,6 +16,7 @@ import { FloatingTakeHomeChip } from "../components/FloatingTakeHomeChip";
 import { PaySummaryCard } from "../components/PaySummaryCard";
 import { Screen } from "../components/Screen";
 import { SelectedDaysList } from "../components/SelectedDaysList";
+import { PaydayHistorySheet } from "../components/PaydayHistorySheet";
 import { PayScheduleSheet } from "../components/PayScheduleSheet";
 import { SettingsSheet } from "../components/SettingsSheet";
 import { WorkCalendar } from "../components/WorkCalendar";
@@ -37,6 +38,7 @@ export function HomeScreen() {
   } = useWorkDays();
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [payScheduleOpen, setPayScheduleOpen] = useState(false);
+  const [paydayHistoryOpen, setPaydayHistoryOpen] = useState(false);
   const [summaryBlockHeight, setSummaryBlockHeight] = useState(0);
   const [showFloatingChip, setShowFloatingChip] = useState(false);
 
@@ -73,7 +75,8 @@ export function HomeScreen() {
     showFloatingChip &&
     selectedDays.length > 0 &&
     !settingsOpen &&
-    !payScheduleOpen;
+    !payScheduleOpen &&
+    !paydayHistoryOpen;
 
   if (!workDaysLoaded) {
     return (
@@ -91,6 +94,13 @@ export function HomeScreen() {
           <Text style={styles.tagline}>{t("home.tagline")}</Text>
         </View>
         <View style={styles.headerActions}>
+          <Pressable
+            style={styles.headerIconBtn}
+            onPress={() => setPaydayHistoryOpen(true)}
+            accessibilityLabel={t("home.paydayHistoryA11y")}
+          >
+            <Ionicons name="wallet-outline" size={24} color={colors.text} />
+          </Pressable>
           <Pressable
             style={styles.headerIconBtn}
             onPress={() => setPayScheduleOpen(true)}
@@ -144,6 +154,10 @@ export function HomeScreen() {
         </ScrollView>
       </View>
 
+      <PaydayHistorySheet
+        visible={paydayHistoryOpen}
+        onClose={() => setPaydayHistoryOpen(false)}
+      />
       <PayScheduleSheet
         visible={payScheduleOpen}
         onClose={() => setPayScheduleOpen(false)}

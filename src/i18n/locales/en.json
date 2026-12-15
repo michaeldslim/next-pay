@@ -12,7 +12,25 @@
   "home": {
     "tagline": "Work days · taxes · take-home",
     "settingsA11y": "Settings",
-    "payScheduleA11y": "Pay schedule"
+    "payScheduleA11y": "Pay schedule",
+    "paydayHistoryA11y": "Payday history"
+  },
+  "paydayHistory": {
+    "title": "Payday history",
+    "subtitle": "When you apply a pay period, we save take-home plus federal, FICA, insurance, and other deductions. Clearing the calendar does not delete history.",
+    "empty": "No paychecks recorded yet. Apply a pay period from the schedule to save an estimate here.",
+    "takeHome": "Est. take-home",
+    "gross": "Gross",
+    "totalDeductions": "Total deductions",
+    "workSpan": "Work days on file {{start}} – {{end}} ({{days}} days)",
+    "estimateNote": "Estimate based on app settings when saved or updated.",
+    "recorded": "Saved {{date}}",
+    "updated": "Updated {{date}}",
+    "meta": "{{days}} work days · {{hours}} h",
+    "deleteHint": "Long-press to delete this record",
+    "delete": "Delete",
+    "deleteConfirmTitle": "Delete this payday record?",
+    "deleteConfirmMessage": "Remove the record for payday {{date}}."
   },
   "paySchedule": {
     "title": "Pay schedule",

@@ -12,7 +12,25 @@
   "home": {
     "tagline": "근무일 · 세금 · 실수령",
     "settingsA11y": "설정",
-    "payScheduleA11y": "급여 스케줄"
+    "payScheduleA11y": "급여 스케줄",
+    "paydayHistoryA11y": "페이데이 기록"
+  },
+  "paydayHistory": {
+    "title": "페이데이 기록",
+    "subtitle": "스케줄에서 구간을 적용할 때 추정 실수령과 연방세·FICA·보험 등 공제를 함께 저장합니다. 캘린더 전체 삭제 후에도 기록은 유지됩니다.",
+    "empty": "아직 기록이 없습니다. 스케줄에서 급여 구간을 적용하면 여기에 쌓입니다.",
+    "takeHome": "예상 실수령",
+    "gross": "총급여",
+    "totalDeductions": "공제 합계",
+    "workSpan": "기록된 근무일 {{start}} – {{end}} ({{days}}일)",
+    "estimateNote": "저장·갱신 당시 앱 설정 기준 추정치입니다.",
+    "recorded": "최초 저장 {{date}}",
+    "updated": "갱신 {{date}}",
+    "meta": "근무 {{days}}일 · {{hours}}시간",
+    "deleteHint": "길게 눌러 이 기록 삭제",
+    "delete": "삭제",
+    "deleteConfirmTitle": "페이데이 기록을 삭제할까요?",
+    "deleteConfirmMessage": "지급일 {{date}} 기록을 목록에서 제거합니다."
   },
   "paySchedule": {
     "title": "급여 스케줄",
