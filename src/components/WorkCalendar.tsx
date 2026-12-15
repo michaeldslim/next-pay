@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { Calendar, DateData } from "react-native-calendars";
@@ -32,6 +32,7 @@ export function WorkCalendar() {
   const { settings } = useSettings();
   const {
     selectedDays,
+    loaded,
     rangeAnchor,
     toggleDay,
     rangeDayPress,
@@ -43,12 +44,19 @@ export function WorkCalendar() {
     const d = new Date();
     return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
   });
+  const didRestoreMonth = useRef(false);
 
   useEffect(() => {
     if (calendarJumpToMonth) {
       setCurrentMonth(calendarJumpToMonth);
     }
   }, [calendarJumpToMonth]);
+
+  useEffect(() => {
+    if (!loaded || didRestoreMonth.current || selectedDays.length === 0) return;
+    didRestoreMonth.current = true;
+    setCurrentMonth(selectedDays[0].slice(0, 7));
+  }, [loaded, selectedDays]);
 
   const markedDates = useMemo((): MarkedDates => {
     const marks: MarkedDates = {};
