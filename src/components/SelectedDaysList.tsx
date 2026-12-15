@@ -1,6 +1,6 @@
 import React from "react";
 import { useTranslation } from "react-i18next";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { Alert, Pressable, StyleSheet, Text, View } from "react-native";
 import { DayHoursInput } from "./DayHoursInput";
 import { useSettings } from "../context/SettingsContext";
 import { useWorkDays } from "../context/WorkDaysContext";
@@ -15,6 +15,17 @@ export function SelectedDaysList({ hourlyRate }: Props) {
   const { t } = useTranslation();
   const { settings } = useSettings();
   const { selectedDays, hoursByDay, setDayHours, clearSelection } = useWorkDays();
+
+  const confirmClear = () => {
+    Alert.alert(t("workDays.clearConfirmTitle"), t("workDays.clearConfirmMessage"), [
+      { text: t("common.cancel"), style: "cancel" },
+      {
+        text: t("common.clearAll"),
+        style: "destructive",
+        onPress: clearSelection,
+      },
+    ]);
+  };
 
   const formatDayLabel = (key: string): string => {
     const d = parseDateKey(key);
@@ -35,7 +46,7 @@ export function SelectedDaysList({ hourlyRate }: Props) {
     <View style={styles.container}>
       <View style={styles.header}>
         <Text style={styles.title}>{t("workDays.title")}</Text>
-        <Pressable onPress={clearSelection} hitSlop={8}>
+        <Pressable onPress={confirmClear} hitSlop={8}>
           <Text style={styles.clear}>{t("common.clearAll")}</Text>
         </Pressable>
       </View>

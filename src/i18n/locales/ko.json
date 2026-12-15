@@ -57,7 +57,9 @@
     "title": "선택한 근무일",
     "emptyTitle": "근무일을 선택해 주세요",
     "emptySub": "캘린더에서 날짜를 탭하거나 범위로 선택할 수 있어요.",
-    "hoursA11y": "근무 시간"
+    "hoursA11y": "근무 시간",
+    "clearConfirmTitle": "근무일을 모두 지울까요?",
+    "clearConfirmMessage": "캘린더에서 선택한 날짜가 모두 해제됩니다. 페이데이 기록은 지워지지 않습니다."
   },
   "weekday": {
     "0": "일",

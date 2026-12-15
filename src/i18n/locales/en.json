@@ -57,7 +57,9 @@
     "title": "Selected work days",
     "emptyTitle": "Select your work days",
     "emptySub": "Tap dates on the calendar or select a range.",
-    "hoursA11y": "Hours worked"
+    "hoursA11y": "Hours worked",
+    "clearConfirmTitle": "Clear all work days?",
+    "clearConfirmMessage": "This removes every selected date from the calendar. Payday history is not deleted."
   },
   "weekday": {
     "0": "Sun",
