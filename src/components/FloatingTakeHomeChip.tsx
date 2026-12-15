@@ -3,23 +3,16 @@ import React, { useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { Animated, Platform, StyleSheet, Text, View } from "react-native";
 import { colors, radius, spacing } from "../theme";
-import { formatScheduleDate } from "../utils/formatScheduleDate";
 import { formatCurrency } from "../utils/pay";
 
 type Props = {
   visible: boolean;
   netPay: number;
   grossPay: number;
-  payPeriodPayDate?: string | null;
 };
 
-export function FloatingTakeHomeChip({
-  visible,
-  netPay,
-  grossPay,
-  payPeriodPayDate,
-}: Props) {
-  const { t, i18n } = useTranslation();
+export function FloatingTakeHomeChip({ visible, netPay, grossPay }: Props) {
+  const { t } = useTranslation();
   const opacity = useRef(new Animated.Value(0)).current;
   const scale = useRef(new Animated.Value(0.92)).current;
 
@@ -58,13 +51,7 @@ export function FloatingTakeHomeChip({
       >
         <View style={styles.row}>
           <View style={styles.textBlock}>
-            <Text style={styles.label} numberOfLines={2}>
-              {payPeriodPayDate
-                ? `${t("chip.takeHome")} · ${t("summary.payday", {
-                    date: formatScheduleDate(payPeriodPayDate, i18n.language),
-                  })}`
-                : t("chip.takeHome")}
-            </Text>
+            <Text style={styles.label}>{t("chip.takeHome")}</Text>
             <Text style={styles.amount}>{formatCurrency(netPay)}</Text>
           </View>
           <View style={styles.divider} />

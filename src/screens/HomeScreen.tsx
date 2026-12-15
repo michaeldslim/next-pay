@@ -123,7 +123,6 @@ export function HomeScreen() {
           visible={chipVisible}
           netPay={breakdown.net}
           grossPay={breakdown.gross}
-          payPeriodPayDate={payPeriodPayDate}
         />
 
         <ScrollView
