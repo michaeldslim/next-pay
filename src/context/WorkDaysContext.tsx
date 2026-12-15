@@ -9,8 +9,11 @@ import React, {
   useState,
 } from "react";
 import { AppState, type AppStateStatus } from "react-native";
+import { usePaydayLedger } from "./PaydayLedgerContext";
+import { useSettings } from "./SettingsContext";
 import { payPeriodWorkDayKeys } from "../data/paySchedules/payPeriodDays";
 import type { PayPeriod } from "../data/paySchedules/types";
+import { buildPaydayLedgerEntry } from "../utils/paydaySnapshot";
 import { eachDayInRange, parseDateKey, toDateKey } from "../utils/pay";
 
 export type ApplyPayPeriodMode = "replace" | "merge";
@@ -82,6 +85,8 @@ function normalizeStored(
 }
 
 export function WorkDaysProvider({ children }: { children: React.ReactNode }) {
+  const { settings } = useSettings();
+  const { upsertEntry, reconcileFromWorkDays } = usePaydayLedger();
   const [state, setState] = useState<WorkDaysState>(DEFAULT_STATE);
   const [loaded, setLoaded] = useState(false);
   const [calendarJumpToMonth, setCalendarJumpToMonth] = useState<string | null>(
@@ -110,6 +115,24 @@ export function WorkDaysProvider({ children }: { children: React.ReactNode }) {
       void AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
     },
     [loaded]
+  );
+
+  const deferLedgerReconcile = useCallback(
+    (
+      selectedDays: string[],
+      hoursByDay: Record<string, number>,
+      touchedDayKey?: string
+    ) => {
+      queueMicrotask(() => {
+        reconcileFromWorkDays(
+          selectedDays,
+          hoursByDay,
+          settings,
+          touchedDayKey
+        );
+      });
+    },
+    [reconcileFromWorkDays, settings]
   );
 
   const flushPersist = useCallback(async () => {
@@ -178,22 +201,28 @@ export function WorkDaysProvider({ children }: { children: React.ReactNode }) {
       if (!loaded) return;
       if (excludeWeekends && isWeekendKey(dateKey)) return;
 
-      setState((prev) => {
-        const set = new Set(prev.selectedDays);
-        let hoursByDay = prev.hoursByDay;
-        if (set.has(dateKey)) {
-          set.delete(dateKey);
-          hoursByDay = { ...prev.hoursByDay };
-          delete hoursByDay[dateKey];
-        } else {
-          set.add(dateKey);
-        }
-        const selectedDays = sortKeys([...set]);
-        persistWorkDays(selectedDays, hoursByDay, prev.payPeriodPayDate);
-        return { ...prev, selectedDays, hoursByDay, rangeAnchor: null };
-      });
+      const prev = stateRef.current;
+      const set = new Set(prev.selectedDays);
+      let hoursByDay = prev.hoursByDay;
+      if (set.has(dateKey)) {
+        set.delete(dateKey);
+        hoursByDay = { ...prev.hoursByDay };
+        delete hoursByDay[dateKey];
+      } else {
+        set.add(dateKey);
+      }
+      const selectedDays = sortKeys([...set]);
+      const next: WorkDaysState = {
+        ...prev,
+        selectedDays,
+        hoursByDay,
+        rangeAnchor: null,
+      };
+      setState(next);
+      persistWorkDays(selectedDays, hoursByDay, prev.payPeriodPayDate);
+      deferLedgerReconcile(selectedDays, hoursByDay, dateKey);
     },
-    [loaded, persistWorkDays]
+    [loaded, persistWorkDays, deferLedgerReconcile]
   );
 
   const rangeDayPress = useCallback(
@@ -201,58 +230,68 @@ export function WorkDaysProvider({ children }: { children: React.ReactNode }) {
       if (!loaded) return;
       if (excludeWeekends && isWeekendKey(dateKey)) return;
 
-      setState((prev) => {
-        if (prev.rangeAnchor === null) {
-          return { ...prev, rangeAnchor: dateKey };
-        }
+      const prev = stateRef.current;
+      if (prev.rangeAnchor === null) {
+        setState({ ...prev, rangeAnchor: dateKey });
+        return;
+      }
 
-        if (prev.rangeAnchor === dateKey) {
-          const set = new Set(prev.selectedDays);
-          if (set.has(dateKey)) {
-            set.delete(dateKey);
-            const hoursByDay = { ...prev.hoursByDay };
-            delete hoursByDay[dateKey];
-            const selectedDays = sortKeys([...set]);
-            persistWorkDays(selectedDays, hoursByDay, prev.payPeriodPayDate);
-            return { ...prev, selectedDays, hoursByDay, rangeAnchor: null };
-          }
-          set.add(dateKey);
-          const selectedDays = sortKeys([...set]);
-          persistWorkDays(selectedDays, prev.hoursByDay, prev.payPeriodPayDate);
-          return { ...prev, selectedDays, rangeAnchor: null };
-        }
-
-        const keys = eachDayInRange(
-          parseDateKey(prev.rangeAnchor),
-          parseDateKey(dateKey)
-        )
-          .map((d) => toDateKey(d))
-          .filter((k) => !(excludeWeekends && isWeekendKey(k)));
-
+      if (prev.rangeAnchor === dateKey) {
         const set = new Set(prev.selectedDays);
-        for (const k of keys) set.add(k);
+        if (set.has(dateKey)) {
+          set.delete(dateKey);
+          const hoursByDay = { ...prev.hoursByDay };
+          delete hoursByDay[dateKey];
+          const selectedDays = sortKeys([...set]);
+          setState({
+            ...prev,
+            selectedDays,
+            hoursByDay,
+            rangeAnchor: null,
+          });
+          persistWorkDays(selectedDays, hoursByDay, prev.payPeriodPayDate);
+          deferLedgerReconcile(selectedDays, hoursByDay, dateKey);
+          return;
+        }
+        set.add(dateKey);
         const selectedDays = sortKeys([...set]);
+        setState({ ...prev, selectedDays, rangeAnchor: null });
         persistWorkDays(selectedDays, prev.hoursByDay, prev.payPeriodPayDate);
-        return { ...prev, selectedDays, rangeAnchor: null };
-      });
+        deferLedgerReconcile(selectedDays, prev.hoursByDay, dateKey);
+        return;
+      }
+
+      const keys = eachDayInRange(
+        parseDateKey(prev.rangeAnchor),
+        parseDateKey(dateKey)
+      )
+        .map((d) => toDateKey(d))
+        .filter((k) => !(excludeWeekends && isWeekendKey(k)));
+
+      const set = new Set(prev.selectedDays);
+      for (const k of keys) set.add(k);
+      const selectedDays = sortKeys([...set]);
+      setState({ ...prev, selectedDays, rangeAnchor: null });
+      persistWorkDays(selectedDays, prev.hoursByDay, prev.payPeriodPayDate);
+      deferLedgerReconcile(selectedDays, prev.hoursByDay);
     },
-    [loaded, persistWorkDays]
+    [loaded, persistWorkDays, deferLedgerReconcile]
   );
 
   const setDayHours = useCallback(
     (dateKey: string, hours: number) => {
       if (!loaded) return;
-      setState((prev) => {
-        if (!prev.selectedDays.includes(dateKey)) return prev;
-        const hoursByDay = {
-          ...prev.hoursByDay,
-          [dateKey]: Math.min(24, Math.max(0, hours)),
-        };
-        persistWorkDays(prev.selectedDays, hoursByDay, prev.payPeriodPayDate);
-        return { ...prev, hoursByDay };
-      });
+      const prev = stateRef.current;
+      if (!prev.selectedDays.includes(dateKey)) return;
+      const hoursByDay = {
+        ...prev.hoursByDay,
+        [dateKey]: Math.min(24, Math.max(0, hours)),
+      };
+      setState({ ...prev, hoursByDay });
+      persistWorkDays(prev.selectedDays, hoursByDay, prev.payPeriodPayDate);
+      deferLedgerReconcile(prev.selectedDays, hoursByDay, dateKey);
     },
-    [loaded, persistWorkDays]
+    [loaded, persistWorkDays, deferLedgerReconcile]
   );
 
   const clearSelection = useCallback(() => {
@@ -275,41 +314,51 @@ export function WorkDaysProvider({ children }: { children: React.ReactNode }) {
       }
     ) => {
       if (!loaded) return;
-      const keys = payPeriodWorkDayKeys(period, options.excludeWeekends);
+      const periodKeys = payPeriodWorkDayKeys(period, options.excludeWeekends);
+      const prev = stateRef.current;
+      const set =
+        options.mode === "replace"
+          ? new Set<string>()
+          : new Set(prev.selectedDays);
+      let hoursByDay =
+        options.mode === "replace" ? {} : { ...prev.hoursByDay };
 
-      setState((prev) => {
-        const set =
-          options.mode === "replace"
-            ? new Set<string>()
-            : new Set(prev.selectedDays);
-        let hoursByDay =
-          options.mode === "replace" ? {} : { ...prev.hoursByDay };
-
-        for (const k of keys) {
-          set.add(k);
-          if (hoursByDay[k] === undefined) {
-            hoursByDay = {
-              ...hoursByDay,
-              [k]: Math.min(24, Math.max(0, options.defaultHours)),
-            };
-          }
+      for (const k of periodKeys) {
+        set.add(k);
+        if (hoursByDay[k] === undefined) {
+          hoursByDay = {
+            ...hoursByDay,
+            [k]: Math.min(24, Math.max(0, options.defaultHours)),
+          };
         }
+      }
 
-        const selectedDays = sortKeys([...set]);
-        const payPeriodPayDate = period.payDate;
-        persistWorkDays(selectedDays, hoursByDay, payPeriodPayDate);
-        return {
-          ...prev,
-          selectedDays,
-          hoursByDay,
-          payPeriodPayDate,
-          rangeAnchor: null,
-        };
+      const selectedDays = sortKeys([...set]);
+      const payPeriodPayDate = period.payDate;
+
+      const ledgerEntry = buildPaydayLedgerEntry(
+        payPeriodPayDate,
+        periodKeys,
+        hoursByDay,
+        settings,
+        {
+          periodStart: period.periodStart,
+          periodEnd: period.periodEnd,
+        }
+      );
+      queueMicrotask(() => upsertEntry(ledgerEntry));
+
+      setState({
+        ...prev,
+        selectedDays,
+        hoursByDay,
+        payPeriodPayDate,
+        rangeAnchor: null,
       });
-
+      persistWorkDays(selectedDays, hoursByDay, payPeriodPayDate);
       setCalendarJumpToMonth(period.periodStart.slice(0, 7));
     },
-    [loaded, persistWorkDays]
+    [loaded, persistWorkDays, settings, upsertEntry]
   );
 
   const value = useMemo<WorkDaysContextValue>(
